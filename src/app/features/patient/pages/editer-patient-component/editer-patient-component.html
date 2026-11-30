@@ -1,10 +1,6 @@
 <div class="patient-edit-page">
-
-  <!-- En-tête -->
   <div class="page-header">
-
     <div class="header-content">
-
       <button
         type="button"
         class="back-button"
@@ -17,101 +13,57 @@
       <div>
         <h1>Modifier le patient</h1>
 
-        <p>
-          Modifiez les informations du patient et de ses
-          parents ou tuteurs.
-        </p>
+        <p>Modifiez les informations du patient et de ses parents ou tuteurs.</p>
       </div>
-
     </div>
-
   </div>
 
-
-  <!-- Chargement -->
   @if (chargement()) {
-
     <div class="loading-card">
-
       <div class="loading-spinner"></div>
 
       <div>
         <strong>Chargement du patient...</strong>
 
-        <p>
-          Récupération des informations du dossier.
-        </p>
+        <p>Récupération des informations du dossier.</p>
       </div>
-
     </div>
-
   } @else {
-
-    <!-- Erreur -->
     @if (erreur()) {
-
       <div class="alert-error">
-
         <span class="alert-icon">!</span>
 
         <div>
           <strong>Impossible de modifier le patient</strong>
 
-          <p>
-            {{ erreur() }}
-          </p>
+          <p>{{ erreur() }}</p>
         </div>
 
-        <button
-          type="button"
-          class="alert-close"
-          (click)="erreur.set(null)"
-          aria-label="Fermer"
-        >
+        <button type="button" class="alert-close" (click)="erreur.set(null)" aria-label="Fermer">
           ×
         </button>
-
       </div>
-
     }
 
+    <form [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
+      <!-- =========================
+           INFORMATIONS PATIENT
+           ========================= -->
 
-    <form
-      [formGroup]="form"
-      (ngSubmit)="enregistrer()"
-      novalidate
-    >
-
-      <!-- Informations patient -->
       <section class="form-card">
-
         <div class="card-header">
-
-          <div class="section-icon patient-icon">
-            👤
-          </div>
+          <div class="section-icon patient-icon">👤</div>
 
           <div>
             <h2>Informations du patient</h2>
 
-            <p>
-              Modifiez les informations personnelles du patient.
-            </p>
+            <p>Modifiez les informations personnelles du patient.</p>
           </div>
-
         </div>
 
-
-        <div
-          class="card-body"
-          formGroupName="patient"
-        >
-
+        <div class="card-body" formGroupName="patient">
           <div class="form-grid">
-
-            <!-- Prénom -->
             <div class="form-field">
-
               <label for="prenom">
                 Prénom
                 <span>*</span>
@@ -127,17 +79,11 @@
               />
 
               @if (estInvalide('prenom', 'patient')) {
-                <small>
-                  Le prénom est obligatoire.
-                </small>
+                <small> Le prénom est obligatoire. </small>
               }
-
             </div>
 
-
-            <!-- Nom -->
             <div class="form-field">
-
               <label for="nom">
                 Nom
                 <span>*</span>
@@ -153,17 +99,11 @@
               />
 
               @if (estInvalide('nom', 'patient')) {
-                <small>
-                  Le nom est obligatoire.
-                </small>
+                <small> Le nom est obligatoire. </small>
               }
-
             </div>
 
-
-            <!-- Date naissance -->
             <div class="form-field">
-
               <label for="dateNaissance">
                 Date de naissance
                 <span>*</span>
@@ -177,17 +117,11 @@
               />
 
               @if (estInvalide('dateNaissance', 'patient')) {
-                <small>
-                  La date de naissance est obligatoire.
-                </small>
+                <small> La date de naissance est obligatoire. </small>
               }
-
             </div>
 
-
-            <!-- Sexe -->
             <div class="form-field">
-
               <label for="sexe">
                 Sexe
                 <span>*</span>
@@ -198,140 +132,220 @@
                 formControlName="sexe"
                 [class.invalid]="estInvalide('sexe', 'patient')"
               >
-
-                <option value="">
-                  Sélectionner
-                </option>
+                <option [ngValue]="null">Sélectionner</option>
 
                 @for (sexe of sexes; track sexe.value) {
-
                   <option [value]="sexe.value">
                     {{ sexe.label }}
                   </option>
-
                 }
-
               </select>
 
               @if (estInvalide('sexe', 'patient')) {
-                <small>
-                  Le sexe est obligatoire.
-                </small>
+                <small> Le sexe est obligatoire. </small>
               }
-
             </div>
 
+            <div class="form-field">
+              <label for="poidsNaissanceKg"> Poids de naissance </label>
+
+              <div class="input-with-suffix">
+                <input
+                  id="poidsNaissanceKg"
+                  type="number"
+                  formControlName="poidsNaissanceKg"
+                  min="0.01"
+                  step="0.01"
+                  inputmode="decimal"
+                  placeholder="Ex. 3.250"
+                  [class.invalid]="estInvalide('poidsNaissanceKg', 'patient')"
+                />
+
+                <span>kg</span>
+              </div>
+
+              @if (estInvalide('poidsNaissanceKg', 'patient')) {
+                <small> Le poids doit être supérieur à 0. </small>
+              }
+            </div>
           </div>
 
-        </div>
+          <!-- =========================
+               GROUPE SANGUIN
+               ========================= -->
 
+          <fieldset class="form-section">
+            <legend>Groupe sanguin</legend>
+
+            <p class="field-help">Sélectionnez le groupe sanguin connu du patient.</p>
+
+            <div class="blood-group-grid">
+              @for (groupe of groupesSanguins; track groupe.value) {
+                <label
+                  class="blood-group-option"
+                  [class.selected]="
+                    form.controls.patient.controls.groupeSanguin.value === groupe.value
+                  "
+                >
+                  <input type="radio" formControlName="groupeSanguin" [value]="groupe.value" />
+
+                  <span class="blood-check"> ✓ </span>
+
+                  <span class="blood-label">
+                    {{ groupe.label }}
+                  </span>
+                </label>
+              }
+            </div>
+          </fieldset>
+
+          <!-- =========================
+               ALLERGIES
+               ========================= -->
+
+          <fieldset class="form-section">
+            <legend>Allergies</legend>
+
+            <p class="field-help">
+              Saisissez une allergie puis appuyez sur Entrée pour la valider.
+            </p>
+
+            <div class="tag-input">
+              <input
+                type="text"
+                [formControl]="allergieEnCours"
+                placeholder="Ex. Pénicilline"
+                (keydown.enter)="ajouterAllergie($event)"
+              />
+
+              <button type="button" class="tag-add-button" (click)="ajouterAllergie()">
+                Ajouter
+              </button>
+            </div>
+
+            @if (allergies.length > 0) {
+              <div class="tags">
+                @for (allergie of allergies; track allergie; let index = $index) {
+                  <span class="tag">
+                    {{ allergie }}
+
+                    <button
+                      type="button"
+                      (click)="supprimerAllergie(index)"
+                      [attr.aria-label]="'Supprimer ' + allergie"
+                    >
+                      ×
+                    </button>
+                  </span>
+                }
+              </div>
+            } @else {
+              <p class="empty-tags">Aucune allergie renseignée.</p>
+            }
+          </fieldset>
+
+          <!-- =========================
+               ANTECEDENTS NEONATAUX
+               ========================= -->
+
+          <fieldset class="form-section">
+            <legend>Antécédents néonataux</legend>
+
+            <p class="field-help">
+              Saisissez un antécédent puis appuyez sur Entrée pour le valider.
+            </p>
+
+            <div class="tag-input">
+              <input
+                type="text"
+                [formControl]="antecedentNeonatalEnCours"
+                placeholder="Ex. Prématurité"
+                (keydown.enter)="ajouterAntecedentNeonatal($event)"
+              />
+
+              <button type="button" class="tag-add-button" (click)="ajouterAntecedentNeonatal()">
+                Ajouter
+              </button>
+            </div>
+
+            @if (antecedentsNeonataux.length > 0) {
+              <div class="tags">
+                @for (antecedent of antecedentsNeonataux; track antecedent; let index = $index) {
+                  <span class="tag">
+                    {{ antecedent }}
+
+                    <button
+                      type="button"
+                      (click)="supprimerAntecedentNeonatal(index)"
+                      [attr.aria-label]="'Supprimer ' + antecedent"
+                    >
+                      ×
+                    </button>
+                  </span>
+                }
+              </div>
+            } @else {
+              <p class="empty-tags">Aucun antécédent néonatal renseigné.</p>
+            }
+          </fieldset>
+        </div>
       </section>
 
+      <!-- =========================
+           PARENTS
+           ========================= -->
 
-      <!-- Parents -->
       <section class="form-card">
-
         <div class="card-header parent-header">
-
-          <div class="section-icon parent-icon">
-            👨‍👩‍👧
-          </div>
+          <div class="section-icon parent-icon">👨‍👩‍👧</div>
 
           <div class="section-title">
-
             <div>
               <h2>Parents et tuteurs</h2>
 
-              <p>
-                Consultez et modifiez les responsables du patient.
-              </p>
+              <p>Consultez et modifiez les responsables du patient.</p>
             </div>
 
-            <span class="required-badge">
-              Obligatoire
-            </span>
-
+            <span class="required-badge"> Obligatoire </span>
           </div>
-
         </div>
 
-
         <div class="card-body">
-
           <div formArrayName="parents">
-
             @if (parents.length === 0) {
-
               <div class="empty-parents">
+                <div class="empty-icon">👨‍👩‍👧</div>
 
-                <div class="empty-icon">
-                  👨‍👩‍👧
-                </div>
+                <strong> Aucun parent ou tuteur </strong>
 
-                <strong>
-                  Aucun parent ou tuteur
-                </strong>
-
-                <p>
-                  Ajoutez au moins un responsable au patient.
-                </p>
-
+                <p>Ajoutez au moins un responsable au patient.</p>
               </div>
-
             }
 
-
-            @for (
-              parent of parents.controls;
-              track $index;
-              let index = $index
-            ) {
-
-              <div
-                class="parent-block"
-                [formGroupName]="index"
-              >
-
+            @for (parent of parents.controls; track $index; let index = $index) {
+              <div class="parent-block" [formGroupName]="index">
                 <div class="parent-block-header">
-
                   <div class="parent-heading">
-
                     <div class="parent-number">
                       {{ index + 1 }}
                     </div>
 
                     <div>
-                      <h3>
-                        Parent / tuteur {{ index + 1 }}
-                      </h3>
+                      <h3>Parent / tuteur {{ index + 1 }}</h3>
 
-                      <p>
-                        Coordonnées et lien avec le patient
-                      </p>
+                      <p>Coordonnées et lien avec le patient</p>
                     </div>
-
                   </div>
 
                   @if (parents.length > 1) {
-
-                    <button
-                      type="button"
-                      class="remove-parent"
-                      (click)="supprimerParent(index)"
-                    >
+                    <button type="button" class="remove-parent" (click)="supprimerParent(index)">
                       Supprimer
                     </button>
-
                   }
-
                 </div>
 
-
                 <div class="form-grid">
-
-                  <!-- Prénom -->
                   <div class="form-field">
-
                     <label [for]="'parent-prenom-' + index">
                       Prénom
                       <span>*</span>
@@ -343,25 +357,15 @@
                       formControlName="prenom"
                       placeholder="Ex. Fatou"
                       autocomplete="given-name"
-                      [class.invalid]="
-                        estInvalide('prenom', 'parent', index)
-                      "
+                      [class.invalid]="estInvalide('prenom', 'parent', index)"
                     />
 
-                    @if (
-                      estInvalide('prenom', 'parent', index)
-                    ) {
-                      <small>
-                        Le prénom est obligatoire.
-                      </small>
+                    @if (estInvalide('prenom', 'parent', index)) {
+                      <small> Le prénom est obligatoire. </small>
                     }
-
                   </div>
 
-
-                  <!-- Nom -->
                   <div class="form-field">
-
                     <label [for]="'parent-nom-' + index">
                       Nom
                       <span>*</span>
@@ -373,25 +377,15 @@
                       formControlName="nom"
                       placeholder="Ex. Diop"
                       autocomplete="family-name"
-                      [class.invalid]="
-                        estInvalide('nom', 'parent', index)
-                      "
+                      [class.invalid]="estInvalide('nom', 'parent', index)"
                     />
 
-                    @if (
-                      estInvalide('nom', 'parent', index)
-                    ) {
-                      <small>
-                        Le nom est obligatoire.
-                      </small>
+                    @if (estInvalide('nom', 'parent', index)) {
+                      <small> Le nom est obligatoire. </small>
                     }
-
                   </div>
 
-
-                  <!-- Téléphone -->
                   <div class="form-field">
-
                     <label [for]="'parent-telephone-' + index">
                       Téléphone
                       <span>*</span>
@@ -403,28 +397,16 @@
                       formControlName="telephone"
                       placeholder="Ex. 77 123 45 67"
                       autocomplete="tel"
-                      [class.invalid]="
-                        estInvalide('telephone', 'parent', index)
-                      "
+                      [class.invalid]="estInvalide('telephone', 'parent', index)"
                     />
 
-                    @if (
-                      estInvalide('telephone', 'parent', index)
-                    ) {
-                      <small>
-                        Le téléphone est obligatoire.
-                      </small>
+                    @if (estInvalide('telephone', 'parent', index)) {
+                      <small> Le téléphone est obligatoire. </small>
                     }
-
                   </div>
 
-
-                  <!-- Email -->
                   <div class="form-field">
-
-                    <label [for]="'parent-email-' + index">
-                      Email
-                    </label>
+                    <label [for]="'parent-email-' + index"> Email </label>
 
                     <input
                       [id]="'parent-email-' + index"
@@ -432,25 +414,15 @@
                       formControlName="email"
                       placeholder="Ex. parent@email.com"
                       autocomplete="email"
-                      [class.invalid]="
-                        estInvalide('email', 'parent', index)
-                      "
+                      [class.invalid]="estInvalide('email', 'parent', index)"
                     />
 
-                    @if (
-                      estInvalide('email', 'parent', index)
-                    ) {
-                      <small>
-                        L'adresse email est invalide.
-                      </small>
+                    @if (estInvalide('email', 'parent', index)) {
+                      <small> L'adresse email est invalide. </small>
                     }
-
                   </div>
 
-
-                  <!-- Relation -->
                   <div class="form-field">
-
                     <label [for]="'parent-relation-' + index">
                       Relation avec le patient
                       <span>*</span>
@@ -459,72 +431,36 @@
                     <select
                       [id]="'parent-relation-' + index"
                       formControlName="typeRelation"
-                      [class.invalid]="
-                        estInvalide(
-                          'typeRelation',
-                          'parent',
-                          index
-                        )
-                      "
+                      [class.invalid]="estInvalide('typeRelation', 'parent', index)"
                     >
+                      <option value="">Sélectionner</option>
 
-                      <option value="">
-                        Sélectionner
-                      </option>
-
-                      @for (
-                        relation of typesRelation;
-                        track relation.value
-                      ) {
-
+                      @for (relation of typesRelation; track relation.value) {
                         <option [value]="relation.value">
                           {{ relation.label }}
                         </option>
-
                       }
-
                     </select>
 
-                    @if (
-                      estInvalide(
-                        'typeRelation',
-                        'parent',
-                        index
-                      )
-                    ) {
-                      <small>
-                        La relation est obligatoire.
-                      </small>
+                    @if (estInvalide('typeRelation', 'parent', index)) {
+                      <small> La relation est obligatoire. </small>
                     }
-
                   </div>
-
                 </div>
-
               </div>
-
             }
-
           </div>
 
-
-          <button
-            type="button"
-            class="add-parent-button"
-            (click)="ajouterParent()"
-          >
+          <button type="button" class="add-parent-button" (click)="ajouterParent()">
             <span>+</span>
             Ajouter un autre parent ou tuteur
           </button>
-
         </div>
-
       </section>
 
+      <!-- ACTIONS -->
 
-      <!-- Actions -->
       <div class="form-actions">
-
         <button
           type="button"
           class="btn-secondary"
@@ -534,31 +470,16 @@
           Annuler
         </button>
 
-
-        <button
-          type="submit"
-          class="btn-primary"
-          [disabled]="sauvegardeEnCours()"
-        >
-
+        <button type="submit" class="btn-primary" [disabled]="sauvegardeEnCours()">
           @if (sauvegardeEnCours()) {
-
             <span class="button-spinner"></span>
 
             Enregistrement...
-
           } @else {
-
             Enregistrer les modifications
-
           }
-
         </button>
-
       </div>
-
     </form>
-
   }
-
 </div>

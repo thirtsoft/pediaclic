@@ -1,0 +1,212 @@
+// ==========================================================================
+// VARIABLES & DESIGN TOKENS (Conforme au modèle exact)
+// ==========================================================================
+$navy-dark: #0f2557;
+$slate-muted: #64748b;
+$teal-primary: #00b4b6;
+$orange-accent: #ff8a3d;
+$bg-page: #f3f8fc;
+$white: #ffffff;
+$border-soft: #e2edf7;
+
+$radius-lg: 18px;
+$radius-md: 12px;
+$radius-pill: 999px;
+$shadow-card: 0 4px 20px rgba(15, 37, 87, 0.04);
+$shadow-hover: 0 10px 28px rgba(0, 180, 182, 0.12);
+
+:host {
+  display: block;
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  color: $navy-dark;
+  background-color: $bg-page;
+  min-height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+// ==========================================================================
+// LAYOUT & SUPPRESSION DU SCROLL SIDEBAR
+// ==========================================================================
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 37, 87, 0.45);
+  z-index: 90;
+
+  @media (min-width: 1024px) {
+    display: none;
+  }
+}
+
+// SIDEBAR FIXE (Sans scroll interne, utilise le scroll principal de la page)
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 245px;
+  background: linear-gradient(180deg, $white 0%, #eef9fb 100%);
+  border-right: 1px solid $border-soft;
+  padding: 1.15rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  z-index: 100;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
+
+  &.is-open {
+    transform: translateX(0);
+  }
+
+  @media (min-width: 1024px) {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    transform: translateX(0);
+    flex-shrink: 0;
+  }
+
+  &__brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 1rem;
+    flex-shrink: 0;
+
+    .brand-logo svg {
+      width: 44px;
+      height: 44px;
+      transition: transform 0.3s ease;
+      &:hover {
+        transform: scale(1.08);
+      }
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      display: block;
+      line-height: 1.1;
+
+      .teal {
+        color: $teal-primary;
+      }
+      .orange {
+        color: $orange-accent;
+      }
+    }
+
+    .brand-subtitle {
+      font-size: 0.72rem;
+      color: $slate-muted;
+    }
+  }
+
+  &__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.6rem 0.9rem;
+    border: none;
+    background: transparent;
+    border-radius: $radius-md;
+    color: $navy-dark;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      display: grid;
+      place-items: center;
+      color: #0284c7;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    &:hover {
+      background: rgba(0, 180, 182, 0.08);
+      transform: translateX(4px);
+      .nav-icon {
+        transform: scale(1.15);
+      }
+    }
+
+    &.is-active {
+      background: linear-gradient(90deg, $teal-primary, #13c2c2);
+      color: $white;
+      box-shadow: 0 4px 12px rgba(0, 180, 182, 0.3);
+
+      .nav-icon {
+        color: $white;
+      }
+    }
+  }
+
+  &__promo {
+    margin-top: 1rem;
+    background: linear-gradient(180deg, #d8f3f6 0%, #99e2e8 100%);
+    border-radius: $radius-lg;
+    padding: 0.75rem;
+    text-align: center;
+    flex-shrink: 0;
+
+    .promo-photo-wrap {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 0.45rem;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid $white;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+
+      .promo-photo {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+
+    .promo-badge {
+      background: $white;
+      color: $navy-dark;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.45rem 0.5rem;
+      border-radius: $radius-md;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      line-height: 1.25;
+    }
+  }
+}

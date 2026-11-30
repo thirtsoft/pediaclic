@@ -1,20 +1,10 @@
-import {
-  Component,
-  DestroyRef,
-  OnInit,
-  inject,
-  signal
-} from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  FormArray,
-  FormBuilder,
-  ReactiveFormsModule,
-  Validators
-} from '@angular/forms';
+import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 
+import { GroupeSanguin } from '@core/models/patient/groupe-sanguin';
 import { Sexe } from '@core/models/patient/sexe';
 import { TypeRelation } from '@core/models/patient/type-relation';
 import { PatientService } from '@features/patient/services/patient.service';
@@ -50,6 +40,48 @@ export class EditerPatientComponent implements OnInit {
       label: 'Féminin'
     }
   ];
+
+  readonly groupesSanguins: {
+    value: GroupeSanguin;
+    label: string;
+  }[] = [
+      {
+        value: 'A+',
+        label: 'A+'
+      },
+      {
+        value: 'A-',
+        label: 'A-'
+      },
+      {
+        value: 'B+',
+        label: 'B+'
+      },
+      {
+        value: 'B-',
+        label: 'B-'
+      },
+      {
+        value: 'AB+',
+        label: 'AB+'
+      },
+      {
+        value: 'AB-',
+        label: 'AB-'
+      },
+      {
+        value: 'O+',
+        label: 'O+'
+      },
+      {
+        value: 'O-',
+        label: 'O-'
+      },
+      {
+        value: 'Inconnu',
+        label: 'Inconnu'
+      }
+    ];
 
   readonly typesRelation: {
     value: TypeRelation;
@@ -103,14 +135,43 @@ export class EditerPatientComponent implements OnInit {
       sexe: [
         null as Sexe | null,
         Validators.required
+      ],
+
+      poidsNaissanceKg: [
+        null as number | null,
+        Validators.min(0.01)
+      ],
+
+      groupeSanguin: [
+        null as GroupeSanguin | null
+      ],
+
+      allergies: [
+        [] as string[]
+      ],
+
+      antecedentsNeonataux: [
+        [] as string[]
       ]
     }),
 
     parents: this.fb.array([])
   });
 
+  readonly allergieEnCours = this.fb.nonNullable.control('');
+
+  readonly antecedentNeonatalEnCours = this.fb.nonNullable.control('');
+
   get parents(): FormArray {
     return this.form.controls.parents;
+  }
+
+  get allergies(): string[] {
+    return this.form.controls.patient.controls.allergies.value ?? [];
+  }
+
+  get antecedentsNeonataux(): string[] {
+    return this.form.controls.patient.controls.antecedentsNeonataux.value ?? [];
   }
 
   ngOnInit(): void {
@@ -135,19 +196,20 @@ export class EditerPatientComponent implements OnInit {
 
     this.patientApi
       .getByUuid(uuid)
-      .pipe(
-        finalize(() => {
-          this.chargement.set(false);
-        }),
-        takeUntilDestroyed(this.destroyRef)
-      )
+      .pipe(finalize(() => { this.chargement.set(false); }), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (patient) => {
           this.form.controls.patient.patchValue({
             nom: patient.nom,
             prenom: patient.prenom,
             dateNaissance: patient.dateNaissance,
-            sexe: patient.sexe
+            sexe: patient.sexe,
+            poidsNaissanceKg: patient.poidsNaissanceKg,
+            groupeSanguin: patient.groupeSanguin,
+            allergies: [...(patient.allergies ?? [])],
+            antecedentsNeonataux: [
+              ...(patient.antecedentsNeonataux ?? [])
+            ]
           });
 
           this.parents.clear();
@@ -255,6 +317,83 @@ export class EditerPatientComponent implements OnInit {
     this.parents.removeAt(index);
   }
 
+  ajouterAllergie(event?: Event): void {
+    event?.preventDefault();
+
+    const valeur = this.allergieEnCours.value.trim();
+
+    if (!valeur) {
+      return;
+    }
+
+    const existe = this.allergies.some(
+      allergie =>
+        allergie.toLowerCase() === valeur.toLowerCase()
+    );
+
+    if (existe) {
+      this.allergieEnCours.setValue('');
+      return;
+    }
+
+    this.form.controls.patient.controls.allergies.setValue([
+      ...this.allergies,
+      valeur
+    ]);
+
+    this.allergieEnCours.setValue('');
+  }
+
+  supprimerAllergie(index: number): void {
+    const allergies = [...this.allergies];
+
+    allergies.splice(index, 1);
+
+    this.form.controls.patient.controls.allergies.setValue(
+      allergies
+    );
+  }
+
+  ajouterAntecedentNeonatal(event?: Event): void {
+    event?.preventDefault();
+
+    const valeur =
+      this.antecedentNeonatalEnCours.value.trim();
+
+    if (!valeur) {
+      return;
+    }
+
+    const existe = this.antecedentsNeonataux.some(
+      antecedent =>
+        antecedent.toLowerCase() === valeur.toLowerCase()
+    );
+
+    if (existe) {
+      this.antecedentNeonatalEnCours.setValue('');
+      return;
+    }
+
+    this.form.controls.patient.controls.antecedentsNeonataux
+      .setValue([
+        ...this.antecedentsNeonataux,
+        valeur
+      ]);
+
+    this.antecedentNeonatalEnCours.setValue('');
+  }
+
+  supprimerAntecedentNeonatal(index: number): void {
+    const antecedents = [
+      ...this.antecedentsNeonataux
+    ];
+
+    antecedents.splice(index, 1);
+
+    this.form.controls.patient.controls.antecedentsNeonataux
+      .setValue(antecedents);
+  }
+
   enregistrer(): void {
     this.erreur.set(null);
 
@@ -284,7 +423,14 @@ export class EditerPatientComponent implements OnInit {
       nom: value.patient.nom!.trim(),
       prenom: value.patient.prenom!.trim(),
       dateNaissance: value.patient.dateNaissance!,
-      sexe: value.patient.sexe!
+      sexe: value.patient.sexe!,
+      poidsNaissanceKg:
+        value.patient.poidsNaissanceKg ?? null,
+      groupeSanguin:
+        value.patient.groupeSanguin ?? null,
+      allergies: value.patient.allergies ?? [],
+      antecedentsNeonataux:
+        value.patient.antecedentsNeonataux ?? []
     };
 
     this.sauvegardeEnCours.set(true);

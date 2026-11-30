@@ -150,7 +150,6 @@
 
 .loading-card p {
   margin: 4px 0 0;
-
   color: #64748b;
   font-size: 13px;
 }
@@ -231,38 +230,6 @@
 
 .card-body {
   padding: 22px;
-}
-
-/* =========================
-   PARENT HEADER
-   ========================= */
-
-.parent-header {
-  align-items: flex-start;
-}
-
-.section-title {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-
-  width: 100%;
-  gap: 20px;
-}
-
-.required-badge {
-  flex-shrink: 0;
-
-  padding: 5px 9px;
-
-  border: 1px solid #dbeafe;
-  border-radius: 6px;
-
-  background: #eff6ff;
-  color: #2563eb;
-
-  font-size: 11px;
-  font-weight: 600;
 }
 
 /* =========================
@@ -349,6 +316,319 @@
 
   color: #dc2626;
   font-size: 12px;
+}
+
+/* =========================
+   POIDS
+   ========================= */
+
+.input-with-suffix {
+  position: relative;
+}
+
+.input-with-suffix input {
+  padding-right: 42px;
+}
+
+.input-with-suffix span {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+
+  transform: translateY(-50%);
+
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+
+  pointer-events: none;
+}
+
+/* =========================
+   SECTIONS PATIENT
+   ========================= */
+
+.form-section {
+  margin: 26px 0 0;
+  padding: 18px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  min-inline-size: 0;
+}
+
+.form-section legend {
+  padding: 0 6px;
+
+  color: #0f172a;
+
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.field-help {
+  margin: 2px 0 14px;
+
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* =========================
+   GROUPE SANGUIN
+   ========================= */
+
+.blood-group-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.blood-group-option {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 48px;
+
+  padding: 10px 12px;
+
+  border: 1px solid #dbe2ea;
+  border-radius: 9px;
+
+  background: #ffffff;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.blood-group-option:hover {
+  border-color: #93c5fd;
+  background: #f8fbff;
+}
+
+.blood-group-option.selected {
+  border-color: #2563eb;
+  background: #eff6ff;
+
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.08);
+}
+
+.blood-group-option input {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  opacity: 0;
+  pointer-events: none;
+}
+
+.blood-label {
+  color: #334155;
+
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.blood-group-option.selected .blood-label {
+  color: #1d4ed8;
+}
+
+.blood-check {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+
+  display: none;
+  align-items: center;
+  justify-content: center;
+
+  width: 17px;
+  height: 17px;
+
+  border-radius: 50%;
+
+  background: #2563eb;
+  color: #ffffff;
+
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.blood-group-option.selected .blood-check {
+  display: flex;
+}
+
+/* =========================
+   TAG INPUT
+   ========================= */
+
+.tag-input {
+  display: flex;
+  gap: 8px;
+}
+
+.tag-input input {
+  flex: 1;
+
+  width: 100%;
+  height: 42px;
+
+  box-sizing: border-box;
+
+  padding: 0 12px;
+
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+
+  outline: none;
+
+  background: #ffffff;
+  color: #0f172a;
+
+  font-family: inherit;
+  font-size: 14px;
+
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.tag-input input::placeholder {
+  color: #94a3b8;
+}
+
+.tag-input input:focus {
+  border-color: #2563eb;
+
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.tag-add-button {
+  flex: 0 0 auto;
+
+  min-width: 80px;
+
+  padding: 0 14px;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+
+  background: #eff6ff;
+  color: #2563eb;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.tag-add-button:hover {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  margin-top: 14px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 6px 9px;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+
+  background: #f8fafc;
+  color: #334155;
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tag button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 18px;
+  height: 18px;
+
+  padding: 0;
+
+  border: 0;
+  border-radius: 50%;
+
+  background: transparent;
+  color: #64748b;
+
+  font-size: 16px;
+  line-height: 1;
+
+  cursor: pointer;
+}
+
+.tag button:hover {
+  background: #e2e8f0;
+  color: #dc2626;
+}
+
+.empty-tags {
+  margin: 12px 0 0;
+
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+/* =========================
+   PARENT HEADER
+   ========================= */
+
+.parent-header {
+  align-items: flex-start;
+}
+
+.section-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  width: 100%;
+  gap: 20px;
+}
+
+.required-badge {
+  flex-shrink: 0;
+
+  padding: 5px 9px;
+
+  border: 1px solid #dbeafe;
+  border-radius: 6px;
+
+  background: #eff6ff;
+  color: #2563eb;
+
+  font-size: 11px;
+  font-weight: 600;
 }
 
 /* =========================
@@ -636,6 +916,10 @@
     gap: 16px;
   }
 
+  .blood-group-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .section-title {
     flex-direction: column;
     gap: 10px;
@@ -691,5 +975,18 @@
 
   .parent-block-header {
     gap: 10px;
+  }
+
+  .blood-group-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tag-input {
+    flex-direction: column;
+  }
+
+  .tag-add-button {
+    width: 100%;
+    min-height: 42px;
   }
 }

@@ -58,9 +58,7 @@
 
 .page-header h1 {
   margin: 0;
-
   color: #0f172a;
-
   font-size: 28px;
   font-weight: 700;
   line-height: 1.25;
@@ -68,9 +66,7 @@
 
 .page-header p {
   margin: 6px 0 0;
-
   color: #64748b;
-
   font-size: 14px;
   line-height: 1.5;
 }
@@ -114,32 +110,24 @@
 
 .alert-error strong {
   display: block;
-
   color: #991b1b;
-
   font-size: 14px;
   font-weight: 700;
 }
 
 .alert-error p {
   margin: 3px 0 0;
-
   color: #b91c1c;
-
   font-size: 13px;
 }
 
 .alert-close {
   margin-left: auto;
-
   border: 0;
   background: transparent;
-
   color: #991b1b;
-
   font-size: 20px;
   line-height: 1;
-
   cursor: pointer;
 }
 
@@ -192,18 +180,14 @@
 
 .card-header h2 {
   margin: 0;
-
   color: #0f172a;
-
   font-size: 17px;
   font-weight: 700;
 }
 
 .card-header p {
   margin: 4px 0 0;
-
   color: #64748b;
-
   font-size: 13px;
 }
 
@@ -212,34 +196,30 @@
 }
 
 /* =========================
-   PARENT HEADER
+   SUBSECTIONS
    ========================= */
 
-.parent-header {
-  align-items: center;
+.subsection {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #eef2f7;
 }
 
-.section-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  width: 100%;
-  gap: 16px;
+.subsection-header {
+  margin-bottom: 16px;
 }
 
-.required-badge {
-  flex: 0 0 auto;
+.subsection-header h3 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 700;
+}
 
-  padding: 5px 9px;
-
-  border-radius: 6px;
-
-  background: #eff6ff;
-  color: #2563eb;
-
-  font-size: 11px;
-  font-weight: 600;
+.subsection-header p {
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 12px;
 }
 
 /* =========================
@@ -248,9 +228,7 @@
 
 .form-grid {
   display: grid;
-
   grid-template-columns: repeat(2, minmax(0, 1fr));
-
   gap: 20px 22px;
 }
 
@@ -260,11 +238,8 @@
 
 .form-field label {
   display: block;
-
   margin-bottom: 7px;
-
   color: #334155;
-
   font-size: 13px;
   font-weight: 600;
 }
@@ -327,12 +302,287 @@
 
 .form-field small {
   display: block;
-
   margin-top: 5px;
-
   color: #dc2626;
+  font-size: 12px;
+}
+
+/* =========================
+   POIDS
+   ========================= */
+
+.input-with-unit {
+  position: relative;
+}
+
+.input-with-unit input {
+  padding-right: 52px;
+}
+
+.input-with-unit span {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+
+  transform: translateY(-50%);
+
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+
+  pointer-events: none;
+}
+
+/* =========================
+   GROUPE SANGUIN
+   ========================= */
+
+.blood-groups {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.blood-group-option {
+  position: relative;
+
+  min-height: 58px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #dbe2ea;
+  border-radius: 10px;
+
+  background: #ffffff;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.blood-group-option:hover {
+  border-color: #93c5fd;
+  background: #f8fbff;
+}
+
+.blood-group-option.selected {
+  border-color: #2563eb;
+  background: #eff6ff;
+
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.08);
+}
+
+.blood-group-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.blood-group-label {
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.blood-group-option.selected .blood-group-label {
+  color: #1d4ed8;
+}
+
+.blood-group-check {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+
+  width: 16px;
+  height: 16px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #2563eb;
+  color: #ffffff;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  opacity: 0;
+
+  transition: opacity 0.2s ease;
+}
+
+.blood-group-option.selected .blood-group-check {
+  opacity: 1;
+}
+
+/* =========================
+   TAG INPUT
+   ========================= */
+
+.tag-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tag-input input {
+  flex: 1;
+
+  height: 44px;
+
+  box-sizing: border-box;
+
+  padding: 0 13px;
+
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: #0f172a;
+
+  font-family: inherit;
+  font-size: 14px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.tag-input input::placeholder {
+  color: #94a3b8;
+}
+
+.tag-input input:focus {
+  border-color: #2563eb;
+
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.tag-add-button {
+  height: 44px;
+
+  padding: 0 16px;
+
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: #2563eb;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.tag-add-button:hover {
+  background: #eff6ff;
+}
+
+.tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  margin-top: 12px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 6px 8px 6px 10px;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 20px;
+
+  background: #eff6ff;
+  color: #1e40af;
 
   font-size: 12px;
+  font-weight: 600;
+}
+
+.tag button {
+  width: 19px;
+  height: 19px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: 0;
+  border-radius: 50%;
+
+  background: transparent;
+  color: #2563eb;
+
+  font-size: 16px;
+  line-height: 1;
+
+  cursor: pointer;
+}
+
+.tag button:hover {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.empty-tags {
+  margin: 10px 0 0;
+
+  color: #94a3b8;
+
+  font-size: 12px;
+}
+
+/* =========================
+   PARENT HEADER
+   ========================= */
+
+.parent-header {
+  align-items: center;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  gap: 16px;
+}
+
+.required-badge {
+  flex: 0 0 auto;
+
+  padding: 5px 9px;
+
+  border-radius: 6px;
+
+  background: #eff6ff;
+  color: #2563eb;
+
+  font-size: 11px;
+  font-weight: 600;
 }
 
 /* =========================
@@ -355,7 +605,6 @@
 .parent-block-header {
   display: flex;
   align-items: center;
-
   gap: 12px;
 
   margin-bottom: 20px;
@@ -381,18 +630,14 @@
 
 .parent-block-header h3 {
   margin: 0;
-
   color: #1e293b;
-
   font-size: 14px;
   font-weight: 700;
 }
 
 .parent-block-header p {
   margin: 3px 0 0;
-
   color: #64748b;
-
   font-size: 12px;
 }
 
@@ -549,6 +794,12 @@
    RESPONSIVE
    ========================= */
 
+@media (max-width: 900px) {
+  .blood-groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 768px) {
   .patient-create-page {
     padding: 4px 0 30px;
@@ -580,6 +831,15 @@
     display: none;
   }
 
+  .tag-input {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .tag-add-button {
+    width: 100%;
+  }
+
   .form-actions {
     flex-direction: column-reverse;
     align-items: stretch;
@@ -604,6 +864,10 @@
 
   .card-header {
     align-items: flex-start;
+  }
+
+  .blood-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .parent-block-header {

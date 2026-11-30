@@ -1,10 +1,10 @@
 import { Routes } from '@angular/router';
-import { PatientComponent } from './patient-component';
+import { MainLayoutComponent } from 'src/app/layout/app-layout/main-layout-component/main-layout-component';
 
 export const PATIENT_ROUTES: Routes = [
   {
     path: '',
-    component: PatientComponent,
+    component: MainLayoutComponent,
     children: [
 
       {

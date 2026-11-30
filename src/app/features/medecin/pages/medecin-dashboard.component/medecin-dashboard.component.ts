@@ -74,8 +74,8 @@ export class MedecinDashboardComponent {
   readonly selectedCardId = signal<string | null>(null);
 
   readonly navItems = [
-    { id: 'medecin-dashboard', label: 'Tableau de bord1', icon: 'dashboard' },
-    { id: 'cabinet-dashboard', label: 'Tableau de bord2', icon: 'dashboard' },
+    { id: 'medecin-dashboard', label: 'Tableau de bord', icon: 'dashboard' },
+    /*     { id: 'cabinet-dashboard', label: 'Tableau de bord2', icon: 'dashboard' }, */
     { id: 'patient', label: 'Patients', icon: 'patients' },
     { id: 'appointments', label: 'Rendez-vous', icon: 'appointments' },
     { id: 'consultations', label: 'Consultations', icon: 'consultations' },

@@ -20,7 +20,7 @@ export const routes: Routes = [
         .then(m => m.ONBOARDING_ROUTES)
   },
 
-    {
+  {
     path: 'patient',
     canActivate: [authGuard],
     loadChildren: () =>

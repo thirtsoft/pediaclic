@@ -1,0 +1,37 @@
+<div class="app-shell">
+  <app-side-layout-component />
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar__left">
+        <button type="button" class="burger-btn" (click)="toggleSidebar()" aria-label="Menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+
+      <div class="topbar__right">
+        <button type="button" class="notif-btn" aria-label="Notifications">
+          <span>🔔</span>
+
+          @if (notificationCount() > 0) {
+            <span class="notif-badge">
+              {{ notificationCount() }}
+            </span>
+          }
+        </button>
+
+        <div class="profile-menu">
+          <img [src]="doctorPhotoUrl()" alt="Profil" class="doctor-avatar small" />
+
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>
