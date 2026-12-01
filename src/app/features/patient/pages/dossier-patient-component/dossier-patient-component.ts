@@ -1,12 +1,17 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConsultationListeResponse } from '@core/models/consultation/consultation-list-response.model';
 import { ConsultationPatientRechercheRequest } from '@core/models/consultation/consultation-patient-recherche-request.model';
+import { ConsultationResponse } from '@core/models/consultation/consultation-response.model';
 import { StatutConsultation } from '@core/models/consultation/statut-consultation.model';
 import { TypeConsultation } from '@core/models/consultation/type-consultation.model';
+import { CreerMesureCroissanceRequest } from '@core/models/mesurecroissance/create-mesure-croissance-request';
+import { MesureCroissanceResponse } from '@core/models/mesurecroissance/mesure-croissance-response';
 import { PatientResponse } from '@core/models/patient/patient-response';
 import { RelationParentPatientResponse } from '@core/models/patient/relation-parent-patient-response';
 import { ConsultationService } from '@features/consultation/service/consultation.service';
+import { MesureCroissanceService } from '@features/mesurcecroissance/service/mesurecroissance.service';
 import { PatientService } from '@features/patient/services/patient.service';
 
 interface Vaccin {
@@ -37,7 +42,7 @@ interface HistoriqueMedical {
 @Component({
   selector: 'app-dossier-patient-component',
   standalone: true,
-  imports: [],
+  imports: [ReactiveFormsModule],
   templateUrl: './dossier-patient-component.html',
   styleUrl: './dossier-patient-component.scss',
 })
@@ -47,6 +52,9 @@ export class DossierPatientComponent implements OnInit {
   private readonly patientService = inject(PatientService);
   private readonly consultationService = inject(ConsultationService);
   private readonly router = inject(Router);
+  private readonly mesureCroissanceService = inject(MesureCroissanceService);
+  private readonly fb = inject(FormBuilder);
+
 
   readonly patient = signal<PatientResponse | null>(null);
   readonly parents = signal<RelationParentPatientResponse[]>([]);
@@ -72,6 +80,11 @@ export class DossierPatientComponent implements OnInit {
   readonly typesConsultation = Object.values(TypeConsultation);
   readonly statutsConsultation = Object.values(StatutConsultation);
 
+  //
+  readonly consultationSelectionnee = signal<ConsultationResponse | null>(null);
+  readonly chargementConsultationDetail = signal(false);
+  readonly erreurConsultationDetail = signal<string | null>(null);
+
   readonly moisConsultationOptions = [
     { value: 1, label: 'Janvier' },
     { value: 2, label: 'Février' },
@@ -92,6 +105,23 @@ export class DossierPatientComponent implements OnInit {
     (_, index) => new Date().getFullYear() - index
   );
 
+  readonly vaccinationProgress = signal(85);
+
+  readonly mesuresCroissance = signal<MesureCroissanceResponse[]>([]);
+  readonly chargementCroissance = signal(false);
+  readonly erreurCroissance = signal<string | null>(null);
+
+  readonly afficherFormulaireCroissance = signal(false);
+  readonly enregistrementCroissance = signal(false);
+  readonly erreurAjoutCroissance = signal<string | null>(null);
+
+  readonly formulaireCroissance = this.fb.group({
+    dateMesure: ['', Validators.required],
+    poidsKg: [null as number | null],
+    tailleCm: [null as number | null],
+    perimetreCranienCm: [null as number | null],
+  });
+
   patientUuid: string = '';
 
   ngOnInit(): void {
@@ -110,6 +140,7 @@ export class DossierPatientComponent implements OnInit {
         this.chargement.set(false);
         this.patientUuid = patientUuid;
         this.chargerDernieresConsultations();
+        this.chargerMesuresCroissance();
       },
       error: () => {
         this.erreur.set(
@@ -415,48 +446,292 @@ export class DossierPatientComponent implements OnInit {
   }
 
   afficherConsultation(consultation: ConsultationListeResponse): void {
-    console.log('Consultation sélectionnée :', consultation);
+    this.consultationSelectionnee.set(null);
+    this.erreurConsultationDetail.set(null);
+    this.chargementConsultationDetail.set(true);
+
+    this.consultationService.rechercherParUuid(consultation.uuid).subscribe({
+      next: (detail) => {
+        this.consultationSelectionnee.set(detail);
+        this.chargementConsultationDetail.set(false);
+      },
+      error: () => {
+        this.erreurConsultationDetail.set('Impossible de charger le détail de la consultation.');
+        this.chargementConsultationDetail.set(false);
+      },
+    });
   }
 
+  fermerConsultationDetail(): void {
+    this.consultationSelectionnee.set(null);
+    this.erreurConsultationDetail.set(null);
+  }
 
-  readonly consultationCount = signal(5);
-  readonly vaccinationProgress = signal(85);
+  formatDateHeureConsultation(date: string): string {
+    if (!date) return '—';
 
-  /*
+    const valeur = new Date(date);
 
-  readonly consultations: ConsultationHistorique[] = [
-    {
-      date: '28/11/2026',
-      statut: 'Terminée',
-      type: 'Suivi',
-      description: 'Toux persistante, traitement prescrit',
-    },
-    {
-      date: '12/10/2026',
-      statut: 'Terminée',
-      type: 'Consultation',
-      description: 'Contrôle croissance',
-    },
-    {
-      date: '15/09/2026',
-      statut: 'Terminée',
-      type: 'Vaccination',
-      description: 'Penta 2',
-    },
-    {
-      date: '18/08/2026',
-      statut: 'Terminée',
-      type: 'Préventive',
-      description: 'Bilan pédiatrique',
-    },
-    {
-      date: '20/06/2026',
-      statut: 'Terminée',
-      type: 'Suivi',
-      description: 'Suivi général de l’enfant',
-    },
-  ];
-  */
+    if (Number.isNaN(valeur.getTime())) {
+      return date;
+    }
+
+    return new Intl.DateTimeFormat('fr-FR', {
+      day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    }).format(valeur);
+  }
+
+  chargerMesuresCroissance(): void {
+    if (!this.patientUuid) {
+      return;
+    }
+
+    this.chargementCroissance.set(true);
+    this.erreurCroissance.set(null);
+
+    this.mesureCroissanceService
+      .rechercherParPatient(this.patientUuid)
+      .subscribe({
+        next: (mesures) => {
+          this.mesuresCroissance.set(
+            [...mesures].sort(
+              (a, b) =>
+                new Date(a.dateMesure).getTime() -
+                new Date(b.dateMesure).getTime()
+            )
+          );
+
+          this.chargementCroissance.set(false);
+        },
+        error: () => {
+          this.mesuresCroissance.set([]);
+          this.erreurCroissance.set('Impossible de charger les mesures de croissance.');
+          this.chargementCroissance.set(false);
+        },
+      });
+  }
+
+  readonly growthData = computed(() => {
+    return this.mesuresCroissance()
+      .slice(-12)
+      .map((mesure) => ({
+        date: mesure.dateMesure,
+        label: this.formaterDateCroissance(mesure.dateMesure),
+        poids: mesure.poidsKg ?? null,
+        taille: mesure.tailleCm ?? null,
+        perimetreCranien: mesure.perimetreCranienCm ?? null,
+      }));
+  });
+
+  readonly derniereMesureCroissance = computed(() => {
+    const mesures = this.mesuresCroissance();
+
+    if (mesures.length === 0) {
+      return null;
+    }
+
+    return mesures[mesures.length - 1];
+  });
+
+  readonly variationPoids = computed(() => {
+    const mesures = this.mesuresCroissance()
+      .filter((mesure) => mesure.poidsKg != null);
+
+    if (mesures.length < 2) {
+      return null;
+    }
+
+    const premiere = mesures[0].poidsKg!;
+    const derniere = mesures[mesures.length - 1].poidsKg!;
+
+    return derniere - premiere;
+  });
+
+  readonly variationTaille = computed(() => {
+    const mesures = this.mesuresCroissance()
+      .filter((mesure) => mesure.tailleCm != null);
+
+    if (mesures.length < 2) {
+      return null;
+    }
+
+    const premiere = mesures[0].tailleCm!;
+    const derniere = mesures[mesures.length - 1].tailleCm!;
+
+    return derniere - premiere;
+  });
+
+  private formaterDateCroissance(date: string): string {
+    const valeur = new Date(date);
+
+    return valeur.toLocaleDateString('fr-FR', {
+      day: '2-digit',
+      month: 'short',
+    }).replace('.', '');
+  }
+
+  private calculerPoints(mesures: ReturnType<typeof this.growthData>, propriete: 'poids' | 'taille'): string {
+    const valeurs = mesures
+      .map((mesure, index) => ({
+        index,
+        valeur: mesure[propriete],
+      }))
+      .filter((item) => item.valeur != null);
+
+    if (valeurs.length === 0) {
+      return '';
+    }
+
+    const min = Math.min(...valeurs.map((item) => item.valeur!));
+    const max = Math.max(...valeurs.map((item) => item.valeur!));
+
+    const marge = Math.max((max - min) * 0.15, 1);
+    const minimum = min - marge;
+    const maximum = max + marge;
+
+    const hauteur = 200;
+    const largeur = 1000;
+
+    return valeurs
+      .map(({ index, valeur }) => {
+        const x = mesures.length === 1
+          ? largeur / 2
+          : (index / (mesures.length - 1)) * largeur;
+
+        const y = hauteur - (
+          ((valeur! - minimum) / (maximum - minimum)) * hauteur
+        );
+
+        return `${x},${y}`;
+      })
+      .join(' ');
+  }
+
+  readonly growthHeightPoints = computed(() =>
+    this.calculerPoints(this.growthData(), 'taille')
+  );
+
+  readonly growthWeightPoints = computed(() =>
+    this.calculerPoints(this.growthData(), 'poids')
+  );
+
+  calculerPointY(mesures: ReturnType<typeof this.growthData>, propriete: 'poids' | 'taille', index: number): number {
+    const valeurs = mesures
+      .map((mesure) => mesure[propriete])
+      .filter((valeur): valeur is number => valeur != null);
+
+    const valeur = mesures[index][propriete];
+
+    if (valeur == null || valeurs.length === 0) {
+      return 200;
+    }
+
+    const min = Math.min(...valeurs);
+    const max = Math.max(...valeurs);
+
+    const marge = Math.max((max - min) * 0.15, 1);
+    const minimum = min - marge;
+    const maximum = max + marge;
+
+    return 200 - (((valeur - minimum) / (maximum - minimum)) * 200);
+  }
+
+  calculerPointX(mesures: ReturnType<typeof this.growthData>, index: number): number {
+    if (mesures.length === 1) {
+      return 500;
+    }
+    return (index / (mesures.length - 1)) * 1000;
+  }
+
+  private formulaireCroissanceValide(): boolean {
+    const poids = this.formulaireCroissance.controls.poidsKg.value;
+    const taille = this.formulaireCroissance.controls.tailleCm.value;
+    const perimetre = this.formulaireCroissance.controls.perimetreCranienCm.value;
+
+    return poids != null || taille != null || perimetre != null;
+  }
+
+  ouvrirAjoutMesureCroissance(): void {
+    this.erreurAjoutCroissance.set(null);
+
+    this.formulaireCroissance.reset({
+      dateMesure: this.formaterDatePourInput(new Date()),
+      poidsKg: null,
+      tailleCm: null,
+      perimetreCranienCm: null,
+    });
+
+    this.afficherFormulaireCroissance.set(true);
+  }
+
+  fermerFormulaireCroissance(): void {
+    if (this.enregistrementCroissance()) {
+      return;
+    }
+    this.afficherFormulaireCroissance.set(false);
+    this.erreurAjoutCroissance.set(null);
+  }
+
+  private formaterDatePourInput(date: Date): string {
+    const annee = date.getFullYear();
+    const mois = String(date.getMonth() + 1).padStart(2, '0');
+    const jour = String(date.getDate()).padStart(2, '0');
+    const heures = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${annee}-${mois}-${jour}T${heures}:${minutes}`;
+  }
+
+  ajouterMesureCroissance(): void {
+    if (!this.patientUuid) {
+      return;
+    }
+
+    this.erreurAjoutCroissance.set(null);
+
+    if (this.formulaireCroissance.invalid) {
+      this.formulaireCroissance.markAllAsTouched();
+      return;
+    }
+
+    if (!this.formulaireCroissanceValide()) {
+      this.erreurAjoutCroissance.set(
+        'Au moins une mesure de croissance doit être renseignée.'
+      );
+      return;
+    }
+
+    const valeur = this.formulaireCroissance.getRawValue();
+
+    const request: CreerMesureCroissanceRequest = {
+      patientUuid: this.patientUuid,
+      dateMesure: valeur.dateMesure!,
+      poidsKg: valeur.poidsKg,
+      tailleCm: valeur.tailleCm,
+      perimetreCranienCm: valeur.perimetreCranienCm,
+    };
+
+    this.enregistrementCroissance.set(true);
+
+    this.mesureCroissanceService.creer(request).subscribe({
+      next: () => {
+        this.enregistrementCroissance.set(false);
+        this.afficherFormulaireCroissance.set(false);
+
+        this.formulaireCroissance.reset();
+
+        this.chargerMesuresCroissance();
+      },
+
+      error: (error) => {
+        this.enregistrementCroissance.set(false);
+
+        this.erreurAjoutCroissance.set(
+          error?.error?.message ?? 'Impossible d’enregistrer la mesure de croissance.'
+        );
+      },
+    });
+  }
 
   readonly vaccins: Vaccin[] = [
     {
@@ -534,6 +809,7 @@ export class DossierPatientComponent implements OnInit {
     },
   ];
 
+  /*
   readonly growthData = [
     { mois: 'Déc.', poids: 15.8, taille: 102 },
     { mois: 'Jan.', poids: 15.9, taille: 102.5 },
@@ -548,6 +824,7 @@ export class DossierPatientComponent implements OnInit {
     { mois: 'Oct.', poids: 16.8, taille: 104.5 },
     { mois: 'Nov.', poids: 16.8, taille: 104.8 },
   ];
+  */
 
   readonly activeTab = signal('overview');
 
@@ -593,6 +870,9 @@ export class DossierPatientComponent implements OnInit {
     this.activeTab.set(tabId);
     if (tabId === 'consultations') {
       this.chargerConsultations(0);
+    }
+    if (tabId === 'growth' && this.mesuresCroissance().length === 0) {
+      this.chargerMesuresCroissance();
     }
   }
 

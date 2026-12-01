@@ -532,114 +532,116 @@
             </div>
 
             <div class="growth-chart">
-              <div class="chart-y-axis">
-                <span>100</span>
-                <span>15</span>
-                <span>10</span>
-                <span>5</span>
-                <span>0</span>
-              </div>
+              @if (chargementCroissance()) {
+                <div class="empty-state">Chargement des mesures...</div>
+              }
 
-              <div class="chart-area">
-                <div class="chart-grid">
-                  <span></span>
+              @if (erreurCroissance()) {
+                <div class="empty-state">
+                  {{ erreurCroissance() }}
+                </div>
+              }
+
+              @if (!chargementCroissance() && !erreurCroissance() && growthData().length === 0) {
+                <div class="empty-state">Aucune mesure de croissance enregistrée.</div>
+              }
+
+              @if (!chargementCroissance() && !erreurCroissance() && growthData().length > 0) {
+                <div class="chart-y-axis">
+                  <span>Évolution</span>
                   <span></span>
                   <span></span>
                   <span></span>
                   <span></span>
                 </div>
 
-                <svg
-                  class="growth-svg"
-                  viewBox="0 0 1000 240"
-                  preserveAspectRatio="none"
-                  aria-label="Évolution du poids et de la taille"
-                >
-                  <polyline
-                    class="growth-line growth-line--height"
-                    points="
-                      0,150
-                      90,136
-                      180,122
-                      270,116
-                      360,110
-                      450,103
-                      540,93
-                      630,91
-                      720,84
-                      810,77
-                      900,70
-                      990,60
-                    "
-                  />
+                <div class="chart-area">
+                  <div class="chart-grid">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                  </div>
 
-                  <polyline
-                    class="growth-line growth-line--weight"
-                    points="
-                      0,175
-                      90,169
-                      180,164
-                      270,160
-                      360,156
-                      450,150
-                      540,141
-                      630,139
-                      720,132
-                      810,124
-                      900,116
-                      990,111
-                    "
-                  />
+                  <svg
+                    class="growth-svg"
+                    viewBox="0 0 1000 240"
+                    preserveAspectRatio="none"
+                    aria-label="Évolution du poids et de la taille"
+                  >
+                    @if (growthHeightPoints()) {
+                      <polyline
+                        class="growth-line growth-line--height"
+                        [attr.points]="growthHeightPoints()"
+                      />
+                    }
 
-                  <g class="growth-points growth-points--height">
-                    <circle cx="0" cy="150" r="5" />
-                    <circle cx="90" cy="136" r="5" />
-                    <circle cx="180" cy="122" r="5" />
-                    <circle cx="270" cy="116" r="5" />
-                    <circle cx="360" cy="110" r="5" />
-                    <circle cx="450" cy="103" r="5" />
-                    <circle cx="540" cy="93" r="5" />
-                    <circle cx="630" cy="91" r="5" />
-                    <circle cx="720" cy="84" r="5" />
-                    <circle cx="810" cy="77" r="5" />
-                    <circle cx="900" cy="70" r="5" />
-                    <circle cx="990" cy="60" r="5" />
-                  </g>
+                    @if (growthWeightPoints()) {
+                      <polyline
+                        class="growth-line growth-line--weight"
+                        [attr.points]="growthWeightPoints()"
+                      />
+                    }
 
-                  <g class="growth-points growth-points--weight">
-                    <circle cx="0" cy="175" r="5" />
-                    <circle cx="90" cy="169" r="5" />
-                    <circle cx="180" cy="164" r="5" />
-                    <circle cx="270" cy="160" r="5" />
-                    <circle cx="360" cy="156" r="5" />
-                    <circle cx="450" cy="150" r="5" />
-                    <circle cx="540" cy="141" r="5" />
-                    <circle cx="630" cy="139" r="5" />
-                    <circle cx="720" cy="132" r="5" />
-                    <circle cx="810" cy="124" r="5" />
-                    <circle cx="900" cy="116" r="5" />
-                    <circle cx="990" cy="111" r="5" />
-                  </g>
-                </svg>
+                    <g class="growth-points growth-points--height">
+                      @for (point of growthData(); track point.date; let i = $index) {
+                        @if (point.taille !== null) {
+                          <circle
+                            [attr.cx]="calculerPointX(growthData(), i)"
+                            [attr.cy]="calculerPointY(growthData(), 'taille', i)"
+                            r="5"
+                          />
+                        }
+                      }
+                    </g>
 
-                <div class="chart-labels">
-                  @for (item of growthData; track item.mois) {
-                    <span>{{ item.mois }}</span>
+                    <g class="growth-points growth-points--weight">
+                      @for (point of growthData(); track point.date; let i = $index) {
+                        @if (point.poids !== null) {
+                          <circle
+                            [attr.cx]="calculerPointX(growthData(), i)"
+                            [attr.cy]="calculerPointY(growthData(), 'poids', i)"
+                            r="5"
+                          />
+                        }
+                      }
+                    </g>
+                  </svg>
+
+                  <div class="chart-labels">
+                    @for (item of growthData(); track item.date) {
+                      <span>{{ item.label }}</span>
+                    }
+                  </div>
+                </div>
+
+                <div class="growth-values">
+                  @if (derniereMesureCroissance()?.tailleCm != null) {
+                    <div class="growth-value growth-value--height">
+                      <strong> {{ derniereMesureCroissance()?.tailleCm }} cm </strong>
+
+                      @if (variationTaille() !== null) {
+                        <span>
+                          ({{ variationTaille()! >= 0 ? '+' : '' }}{{ variationTaille() }} cm)
+                        </span>
+                      }
+                    </div>
+                  }
+
+                  @if (derniereMesureCroissance()?.poidsKg != null) {
+                    <div class="growth-value growth-value--weight">
+                      <strong> {{ derniereMesureCroissance()?.poidsKg }} kg </strong>
+
+                      @if (variationPoids() !== null) {
+                        <span>
+                          ({{ variationPoids()! >= 0 ? '+' : '' }}{{ variationPoids() }} kg)
+                        </span>
+                      }
+                    </div>
                   }
                 </div>
-              </div>
-
-              <div class="growth-values">
-                <div class="growth-value growth-value--height">
-                  <strong>104 cm</strong>
-                  <span>(+2 cm)</span>
-                </div>
-
-                <div class="growth-value growth-value--weight">
-                  <strong>16,8 kg</strong>
-                  <span>(+0,5 kg)</span>
-                </div>
-              </div>
+              }
             </div>
           </article>
           <article class="card consultations-card">
@@ -951,6 +953,141 @@
             Nouvelle consultation
           </button>
         </div>
+
+        @if (chargementConsultationDetail()) {
+          <div class="consultation-detail-loading">
+            <div class="loading-spinner"></div>
+            <span>Chargement de la consultation...</span>
+          </div>
+        }
+
+        @if (erreurConsultationDetail()) {
+          <div class="consultation-detail-error">
+            {{ erreurConsultationDetail() }}
+          </div>
+        }
+
+        @if (consultationSelectionnee(); as consultation) {
+          <section class="consultation-detail-card">
+            <div class="consultation-detail-header">
+              <div>
+                <span class="consultation-detail-eyebrow"> Consultation </span>
+
+                <h3>
+                  {{ getTypeConsultationLabel(consultation.typeConsultation) }}
+                </h3>
+
+                <span class="consultation-detail-date">
+                  {{ formatDateHeureConsultation(consultation.dateConsultation) }}
+                </span>
+              </div>
+
+              <div class="consultation-detail-header-actions">
+                <span [class]="getStatutConsultationClass(consultation.statut)">
+                  {{ getStatutConsultationLabel(consultation.statut) }}
+                </span>
+
+                <button
+                  type="button"
+                  class="consultation-detail-close"
+                  (click)="fermerConsultationDetail()"
+                  aria-label="Fermer le détail"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+
+            <div class="consultation-detail-motif">
+              <span class="consultation-detail-label">Motif</span>
+              <p>{{ consultation.motif }}</p>
+            </div>
+
+            <div class="consultation-detail-section">
+              <h4>Anamnèse</h4>
+
+              <p>
+                {{ consultation.anamnese || 'Aucune information renseignée.' }}
+              </p>
+            </div>
+
+            <div class="consultation-detail-section">
+              <h4>Examen clinique</h4>
+
+              <p>
+                {{ consultation.examenClinique || 'Aucune information renseignée.' }}
+              </p>
+            </div>
+
+            <div class="consultation-detail-section">
+              <h4>Diagnostic</h4>
+
+              <p>
+                {{ consultation.diagnostic || 'Aucun diagnostic renseigné.' }}
+              </p>
+            </div>
+
+            <div class="consultation-detail-section">
+              <h4>Conduite à tenir</h4>
+
+              <p>
+                {{ consultation.conduiteATenir || 'Aucune conduite à tenir renseignée.' }}
+              </p>
+            </div>
+
+            <div class="consultation-detail-section">
+              <h4>Paramètres cliniques</h4>
+
+              <div class="consultation-vitals">
+                <div class="consultation-vital">
+                  <span>Poids</span>
+                  <strong>
+                    {{
+                      consultation.poidsKg !== null && consultation.poidsKg !== undefined
+                        ? consultation.poidsKg + ' kg'
+                        : '—'
+                    }}
+                  </strong>
+                </div>
+
+                <div class="consultation-vital">
+                  <span>Taille</span>
+                  <strong>
+                    {{
+                      consultation.tailleCm !== null && consultation.tailleCm !== undefined
+                        ? consultation.tailleCm + ' cm'
+                        : '—'
+                    }}
+                  </strong>
+                </div>
+
+                <div class="consultation-vital">
+                  <span>Périmètre crânien</span>
+                  <strong>
+                    {{
+                      consultation.perimetreCranienCm !== null &&
+                      consultation.perimetreCranienCm !== undefined
+                        ? consultation.perimetreCranienCm + ' cm'
+                        : '—'
+                    }}
+                  </strong>
+                </div>
+
+                <div class="consultation-vital">
+                  <span>Température</span>
+                  <strong>
+                    {{
+                      consultation.temperatureCelsius !== null &&
+                      consultation.temperatureCelsius !== undefined
+                        ? consultation.temperatureCelsius + ' °C'
+                        : '—'
+                    }}
+                  </strong>
+                </div>
+              </div>
+            </div>
+          </section>
+        }
 
         <div class="full-consultation-list">
           <div class="consultation-filters">
@@ -1281,128 +1418,234 @@
   @if (activeTab() === 'growth') {
     <div class="record-tab-content">
       <article class="card tab-card">
-        <div class="section-header">
-          <div class="section-title">
-            <span class="section-title__icon section-title__icon--teal">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+        <div class="tab-card-header">
+          <div>
+            <span class="section-kicker">Évolution</span>
+            <h3>Courbe de croissance</h3>
+            <p>Évolution des mesures enregistrées pour le patient.</p>
+          </div>
+
+          <div class="tab-card-header__actions">
+            <div class="growth-legend">
+              <span>
+                <i class="legend-dot legend-dot--weight"></i>
+                Poids (kg)
+              </span>
+
+              <span>
+                <i class="legend-dot legend-dot--height"></i>
+                Taille (cm)
+              </span>
+            </div>
+
+            <button type="button" class="btn btn--primary" (click)="ouvrirAjoutMesureCroissance()">
+              <span>+</span>
+              Ajouter une mesure
+            </button>
+          </div>
+        </div>
+
+        @if (afficherFormulaireCroissance()) {
+          <div class="growth-form">
+            <div class="growth-form__header">
+              <div>
+                <span class="section-kicker">Nouvelle mesure</span>
+                <h4>Ajouter une mesure de croissance</h4>
+              </div>
+
+              <button
+                type="button"
+                class="growth-form__close"
+                (click)="fermerFormulaireCroissance()"
+                aria-label="Fermer"
               >
-                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
-                <polyline points="16 7 22 7 22 13" />
-              </svg>
-            </span>
-
-            <div>
-              <h2>Courbe de croissance</h2>
-              <span class="tab-card__subtitle"> Évolution du poids et de la taille </span>
-            </div>
-          </div>
-
-          <button type="button" class="period-selector">
-            12 derniers mois
-            <span>⌄</span>
-          </button>
-        </div>
-
-        <div class="growth-legend">
-          <span>
-            <i class="legend-dot legend-dot--weight"></i>
-            Poids (kg)
-          </span>
-
-          <span>
-            <i class="legend-dot legend-dot--height"></i>
-            Taille (cm)
-          </span>
-        </div>
-
-        <div class="growth-chart growth-chart--large">
-          <div class="chart-y-axis">
-            <span>100</span>
-            <span>15</span>
-            <span>10</span>
-            <span>5</span>
-            <span>0</span>
-          </div>
-
-          <div class="chart-area">
-            <div class="chart-grid">
-              <span></span>
-              <span></span>
-              <span></span>
-              <span></span>
-              <span></span>
+                ×
+              </button>
             </div>
 
-            <svg
-              class="growth-svg"
-              viewBox="0 0 1000 240"
-              preserveAspectRatio="none"
-              aria-label="Évolution du poids et de la taille"
+            @if (erreurAjoutCroissance()) {
+              <div class="form-error">
+                {{ erreurAjoutCroissance() }}
+              </div>
+            }
+
+            <form
+              class="growth-form__body"
+              [formGroup]="formulaireCroissance"
+              (ngSubmit)="ajouterMesureCroissance()"
             >
-              <polyline
-                class="growth-line growth-line--height"
-                points="
-                  0,150 90,136 180,122 270,116
-                  360,110 450,103 540,93 630,91
-                  720,84 810,77 900,70 990,60
-                "
-              />
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="dateMesure">Date de mesure</label>
 
-              <polyline
-                class="growth-line growth-line--weight"
-                points="
-                  0,175 90,169 180,164 270,160
-                  360,156 450,150 540,141 630,139
-                  720,132 810,124 900,116 990,111
-                "
-              />
+                  <input id="dateMesure" type="datetime-local" formControlName="dateMesure" />
+                </div>
 
-              <g class="growth-points growth-points--height">
-                @for (point of growthData; track point.mois; let i = $index) {
-                  <circle
-                    [attr.cx]="i * 90"
-                    [attr.cy]="[150, 136, 122, 116, 110, 103, 93, 91, 84, 77, 70, 60][i]"
-                    r="5"
+                <div class="form-field">
+                  <label for="poidsKg">Poids (kg)</label>
+
+                  <input
+                    id="poidsKg"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    formControlName="poidsKg"
+                    placeholder="Ex. 16.8"
+                  />
+                </div>
+
+                <div class="form-field">
+                  <label for="tailleCm">Taille (cm)</label>
+
+                  <input
+                    id="tailleCm"
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    formControlName="tailleCm"
+                    placeholder="Ex. 104.8"
+                  />
+                </div>
+
+                <div class="form-field">
+                  <label for="perimetreCranienCm"> Périmètre crânien (cm) </label>
+
+                  <input
+                    id="perimetreCranienCm"
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    formControlName="perimetreCranienCm"
+                    placeholder="Ex. 51.2"
+                  />
+                </div>
+              </div>
+
+              <div class="growth-form__footer">
+                <button
+                  type="button"
+                  class="btn btn--secondary"
+                  (click)="fermerFormulaireCroissance()"
+                  [disabled]="enregistrementCroissance()"
+                >
+                  Annuler
+                </button>
+
+                <button
+                  type="submit"
+                  class="btn btn--primary"
+                  [disabled]="enregistrementCroissance() || formulaireCroissance.invalid"
+                >
+                  @if (enregistrementCroissance()) {
+                    Enregistrement...
+                  } @else {
+                    Enregistrer la mesure
+                  }
+                </button>
+              </div>
+            </form>
+          </div>
+        }
+
+        @if (chargementCroissance()) {
+          <div class="empty-state">Chargement des mesures de croissance...</div>
+        }
+
+        @if (erreurCroissance()) {
+          <div class="empty-state">
+            {{ erreurCroissance() }}
+          </div>
+        }
+
+        @if (!chargementCroissance() && !erreurCroissance() && growthData().length === 0) {
+          <div class="empty-state">Aucune mesure de croissance enregistrée.</div>
+        }
+
+        @if (!chargementCroissance() && growthData().length > 0) {
+          <div class="growth-chart growth-chart--large">
+            <div class="chart-y-axis">
+              <span>Évolution</span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+
+            <div class="chart-area">
+              <svg class="growth-svg" viewBox="0 0 1000 240" preserveAspectRatio="none">
+                @if (growthHeightPoints()) {
+                  <polyline
+                    class="growth-line growth-line--height"
+                    [attr.points]="growthHeightPoints()"
                   />
                 }
-              </g>
 
-              <g class="growth-points growth-points--weight">
-                @for (point of growthData; track point.mois; let i = $index) {
-                  <circle
-                    [attr.cx]="i * 90"
-                    [attr.cy]="[175, 169, 164, 160, 156, 150, 141, 139, 132, 124, 116, 111][i]"
-                    r="5"
+                @if (growthWeightPoints()) {
+                  <polyline
+                    class="growth-line growth-line--weight"
+                    [attr.points]="growthWeightPoints()"
                   />
                 }
-              </g>
-            </svg>
 
-            <div class="chart-labels">
-              @for (item of growthData; track item.mois) {
-                <span>{{ item.mois }}</span>
+                <g class="growth-points growth-points--height">
+                  @for (point of growthData(); track point.date; let i = $index) {
+                    @if (point.taille !== null) {
+                      <circle
+                        [attr.cx]="calculerPointX(growthData(), i)"
+                        [attr.cy]="calculerPointY(growthData(), 'taille', i)"
+                        r="5"
+                      />
+                    }
+                  }
+                </g>
+
+                <g class="growth-points growth-points--weight">
+                  @for (point of growthData(); track point.date; let i = $index) {
+                    @if (point.poids !== null) {
+                      <circle
+                        [attr.cx]="calculerPointX(growthData(), i)"
+                        [attr.cy]="calculerPointY(growthData(), 'poids', i)"
+                        r="5"
+                      />
+                    }
+                  }
+                </g>
+              </svg>
+
+              <div class="chart-labels">
+                @for (item of growthData(); track item.date) {
+                  <span>{{ item.label }}</span>
+                }
+              </div>
+            </div>
+
+            <div class="growth-values">
+              @if (derniereMesureCroissance()?.tailleCm != null) {
+                <div class="growth-value growth-value--height">
+                  <strong> {{ derniereMesureCroissance()?.tailleCm }} cm </strong>
+
+                  @if (variationTaille() !== null) {
+                    <span>
+                      ({{ variationTaille()! >= 0 ? '+' : '' }}{{ variationTaille() }} cm)
+                    </span>
+                  }
+                </div>
+              }
+
+              @if (derniereMesureCroissance()?.poidsKg != null) {
+                <div class="growth-value growth-value--weight">
+                  <strong> {{ derniereMesureCroissance()?.poidsKg }} kg </strong>
+
+                  @if (variationPoids() !== null) {
+                    <span>
+                      ({{ variationPoids()! >= 0 ? '+' : '' }}{{ variationPoids() }} kg)
+                    </span>
+                  }
+                </div>
               }
             </div>
           </div>
-
-          <div class="growth-values">
-            <div class="growth-value growth-value--height">
-              <strong>104 cm</strong>
-              <span>(+2 cm)</span>
-            </div>
-
-            <div class="growth-value growth-value--weight">
-              <strong>16,8 kg</strong>
-              <span>(+0,5 kg)</span>
-            </div>
-          </div>
-        </div>
+        }
       </article>
     </div>
   }

@@ -36,6 +36,14 @@ export const routes: Routes = [
         .then(m => m.CONSULTATION_ROUTES)
   },
 
+    {
+    path: 'mesurecroissance',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./features/mesurcecroissance/mesure-croissance.routes')
+        .then(m => m.MESURECROISSANCE_ROUTES)
+  },
+
   {
     path: 'medecin',
     canActivate: [authGuard],
