@@ -28,6 +28,13 @@ export const PATIENT_ROUTES: Routes = [
             .then((m) => m.EditerPatientComponent)
       },
 
+      {
+        path: 'dossier/:uuid',
+        loadComponent: () =>
+          import('@features/patient/pages/dossier-patient-component/dossier-patient-component')
+            .then((m) => m.DossierPatientComponent)
+      },
+
 
     ],
   },

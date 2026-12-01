@@ -1,0 +1,1568 @@
+<section class="patient-record">
+  <div class="patient-record__header">
+    <button type="button" class="back-button" aria-label="Retour" (click)="retourList()">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M19 12H5" />
+        <path d="M12 19l-7-7 7-7" />
+      </svg>
+
+      <span>Retour</span>
+    </button>
+
+    <div class="patient-identity">
+      <div class="patient-photo">
+        <img [src]="photoUrl" [alt]="nomComplet" />
+      </div>
+
+      <div class="patient-identity__content">
+        <div class="patient-name-row">
+          <h1>{{ nomComplet }}</h1>
+
+          <span class="verified-badge" title="Patient vérifié">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m5 12 4 4L19 6" />
+            </svg>
+          </span>
+        </div>
+
+        <div class="patient-meta">
+          <span class="patient-meta__item patient-meta__item--age">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+
+            {{ age }}
+          </span>
+
+          <span class="patient-meta__separator"></span>
+
+          <span class="patient-meta__item patient-meta__item--gender">
+            <span class="gender-symbol">♀</span>
+            {{ sexeLabel }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="patient-contact">
+      <div class="contact-item">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M22 16.92v3a2 2 0 0 1-2.18 2
+                   19.79 19.79 0 0 1-8.63-3.07
+                   19.5 19.5 0 0 1-6-6
+                   19.79 19.79 0 0 1-3.07-8.67
+                   A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72
+                   12.84 12.84 0 0 0 .7 2.81
+                   2 2 0 0 1-.45 2.11L8.09 9.91
+                   a16 16 0 0 0 6 6l1.27-1.27
+                   a2 2 0 0 1 2.11-.45
+                   12.84 12.84 0 0 0 2.81.7
+                   A2 2 0 0 1 22 16.92z"
+          />
+        </svg>
+
+        <span>{{ telephoneParent }}</span>
+      </div>
+
+      <div class="contact-divider"></div>
+
+      <div class="contact-item">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <polyline points="3,7 12,13 21,7" />
+        </svg>
+
+        <span>{{ emailParent }}</span>
+      </div>
+
+      <div class="contact-divider"></div>
+
+      <div class="contact-item">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 1 1 18 0Z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
+
+        <span>Dakar-Sénégal</span>
+      </div>
+    </div>
+
+    <div class="patient-actions">
+      <button type="button" class="btn btn--secondary" (click)="imprimerDossier()">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polyline points="6 9 6 2 18 2 18 9" />
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+          <rect x="6" y="14" width="12" height="8" />
+        </svg>
+
+        Imprimer
+      </button>
+
+      <button
+        type="button"
+        class="btn btn--primary"
+        title="Démarrer une nouvelle consultation"
+        (click)="nouvelleConsultation()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1"
+          />
+          <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" />
+          <circle cx="20" cy="10" r="2" />
+        </svg>
+
+        Nouvelle consultation
+      </button>
+    </div>
+  </div>
+
+  <nav class="record-tabs" aria-label="Sections du dossier médical">
+    @for (tab of tabs; track tab.id) {
+      <button
+        type="button"
+        class="record-tab"
+        [class.is-active]="activeTab() === tab.id"
+        (click)="selectTab(tab.id)"
+      >
+        <span class="record-tab__icon">
+          @switch (tab.icon) {
+            @case ('home') {
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-5v6h-5A1.5 1.5 0 0 1 3 19.5v-9Z"
+                />
+              </svg>
+            }
+
+            @case ('stethoscope') {
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1"
+                />
+                <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" />
+                <circle cx="20" cy="10" r="2" />
+              </svg>
+            }
+
+            @case ('appointment') {
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+                <line x1="8" y1="14" x2="8" y2="14" />
+                <line x1="12" y1="14" x2="12" y2="14" />
+                <line x1="16" y1="14" x2="16" y2="14" />
+                <line x1="8" y1="18" x2="8" y2="18" />
+                <line x1="12" y1="18" x2="12" y2="18" />
+              </svg>
+            }
+
+            @case ('growth') {
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                <polyline points="16 7 22 7 22 13" />
+              </svg>
+            }
+
+            @case ('vaccination') {
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m18 2 4 4" />
+                <path d="m17 7 3-3" />
+                <path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5" />
+                <path d="m9 11 4 4" />
+                <path d="m5 19-3 3" />
+                <path d="m14 4 6 6" />
+              </svg>
+            }
+
+            @case ('prescription') {
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+            }
+
+            @case ('history') {
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 12a9 9 0 1 0 3-6.7" />
+                <polyline points="3 4 3 10 9 10" />
+                <polyline points="12 7 12 12 15 14" />
+              </svg>
+            }
+          }
+        </span>
+
+        <span>{{ tab.label }}</span>
+      </button>
+    }
+  </nav>
+
+  @if (activeTab() === 'overview') {
+    <div class="record-content">
+      <aside class="record-sidebar">
+        <article class="card patient-info-card">
+          <div class="card-title">
+            <span class="card-title__icon card-title__icon--navy">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M20 21a8 8 0 0 0-16 0" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </span>
+
+            <h2>Informations patient</h2>
+          </div>
+
+          <div class="patient-info-list">
+            <div class="info-row">
+              <span>Nom complet</span>
+              <strong>{{ nomComplet }}</strong>
+            </div>
+
+            <div class="info-row">
+              <span>Date de naissance</span>
+              <strong>{{ patient()?.dateNaissance }}</strong>
+            </div>
+
+            <div class="info-row">
+              <span>Âge actuel</span>
+              <strong>{{ age }}</strong>
+            </div>
+
+            <div class="info-row">
+              <span>Sexe</span>
+              <strong class="gender-pill">
+                <span>{{ patient()?.sexe === 'MASCULIN' ? '♂' : '♀' }}</span>
+                {{ sexeLabel }}
+              </strong>
+            </div>
+
+            <div class="info-row">
+              <span>Poids naissance</span>
+              <strong>
+                {{
+                  patient()?.poidsNaissanceKg !== null && patient()?.poidsNaissanceKg !== undefined
+                    ? patient()?.poidsNaissanceKg + ' kg'
+                    : '—'
+                }}
+              </strong>
+            </div>
+
+            <div class="info-row">
+              <span>Groupe sanguin</span>
+              <strong>{{ patient()?.groupeSanguin ?? '—' }}</strong>
+            </div>
+
+            <div class="info-row">
+              <span>Statut</span>
+              <strong>{{ patient()?.statutSuivi ?? '—' }}</strong>
+            </div>
+
+            <div class="info-row">
+              <span>Parent / Tuteur</span>
+              <strong>{{ parentNomComplet }}</strong>
+            </div>
+
+            <div class="info-row">
+              <span>Téléphone</span>
+              <strong>{{ telephoneParent }}</strong>
+            </div>
+
+            <div class="info-row">
+              <span>Adresse</span>
+              <strong>Dakar-Sénégal</strong>
+            </div>
+          </div>
+
+          <div class="follow-up-badge">
+            <span class="follow-up-badge__icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M20 7 10 17l-5-5" />
+                <path d="M12 3v4" />
+                <path d="M12 17v4" />
+                <path d="M3 12h4" />
+                <path d="M17 12h4" />
+              </svg>
+            </span>
+
+            <span>
+              Enfant suivi depuis
+              <strong>{{ patient()?.statutSuivi }}</strong>
+            </span>
+          </div>
+        </article>
+        <article class="card current-state-card">
+          <div class="card-title">
+            <span class="card-title__icon card-title__icon--teal">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="3 12 7 12 9 5 13 19 15 12 21 12" />
+              </svg>
+            </span>
+
+            <h2>État actuel</h2>
+          </div>
+
+          <div class="health-status">
+            <span class="health-status__icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m5 12 4 4L19 6" />
+              </svg>
+            </span>
+
+            <div>
+              <strong>En bonne santé apparente</strong>
+              <span>Dernière consultation : 28/11/2026</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card next-appointment-card">
+          <div class="card-title">
+            <span class="card-title__icon card-title__icon--navy">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </span>
+
+            <h2>Prochain rendez-vous</h2>
+          </div>
+
+          <div class="appointment-preview">
+            <div class="appointment-date">
+              <strong>15</strong>
+              <span>Déc.</span>
+            </div>
+
+            <div class="appointment-details">
+              <strong>Contrôle croissance</strong>
+              <span>Avec Dr. Diallo</span>
+            </div>
+
+            <span class="appointment-status">À venir</span>
+          </div>
+
+          <button type="button" class="card-link card-link--right" (click)="voirRendezVous()">
+            Voir tous les rendez-vous
+            <span>→</span>
+          </button>
+        </article>
+      </aside>
+
+      <main class="record-main">
+        <div class="record-main-primary">
+          <article class="card growth-card">
+            <div class="section-header">
+              <div class="section-title">
+                <span class="section-title__icon section-title__icon--teal">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                    <polyline points="16 7 22 7 22 13" />
+                  </svg>
+                </span>
+
+                <h2>Courbe de croissance</h2>
+              </div>
+
+              <button type="button" class="period-selector">
+                12 derniers mois
+                <span>⌄</span>
+              </button>
+            </div>
+
+            <div class="growth-legend">
+              <span>
+                <i class="legend-dot legend-dot--weight"></i>
+                Poids (kg)
+              </span>
+
+              <span>
+                <i class="legend-dot legend-dot--height"></i>
+                Taille (cm)
+              </span>
+            </div>
+
+            <div class="growth-chart">
+              <div class="chart-y-axis">
+                <span>100</span>
+                <span>15</span>
+                <span>10</span>
+                <span>5</span>
+                <span>0</span>
+              </div>
+
+              <div class="chart-area">
+                <div class="chart-grid">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+
+                <svg
+                  class="growth-svg"
+                  viewBox="0 0 1000 240"
+                  preserveAspectRatio="none"
+                  aria-label="Évolution du poids et de la taille"
+                >
+                  <polyline
+                    class="growth-line growth-line--height"
+                    points="
+                      0,150
+                      90,136
+                      180,122
+                      270,116
+                      360,110
+                      450,103
+                      540,93
+                      630,91
+                      720,84
+                      810,77
+                      900,70
+                      990,60
+                    "
+                  />
+
+                  <polyline
+                    class="growth-line growth-line--weight"
+                    points="
+                      0,175
+                      90,169
+                      180,164
+                      270,160
+                      360,156
+                      450,150
+                      540,141
+                      630,139
+                      720,132
+                      810,124
+                      900,116
+                      990,111
+                    "
+                  />
+
+                  <g class="growth-points growth-points--height">
+                    <circle cx="0" cy="150" r="5" />
+                    <circle cx="90" cy="136" r="5" />
+                    <circle cx="180" cy="122" r="5" />
+                    <circle cx="270" cy="116" r="5" />
+                    <circle cx="360" cy="110" r="5" />
+                    <circle cx="450" cy="103" r="5" />
+                    <circle cx="540" cy="93" r="5" />
+                    <circle cx="630" cy="91" r="5" />
+                    <circle cx="720" cy="84" r="5" />
+                    <circle cx="810" cy="77" r="5" />
+                    <circle cx="900" cy="70" r="5" />
+                    <circle cx="990" cy="60" r="5" />
+                  </g>
+
+                  <g class="growth-points growth-points--weight">
+                    <circle cx="0" cy="175" r="5" />
+                    <circle cx="90" cy="169" r="5" />
+                    <circle cx="180" cy="164" r="5" />
+                    <circle cx="270" cy="160" r="5" />
+                    <circle cx="360" cy="156" r="5" />
+                    <circle cx="450" cy="150" r="5" />
+                    <circle cx="540" cy="141" r="5" />
+                    <circle cx="630" cy="139" r="5" />
+                    <circle cx="720" cy="132" r="5" />
+                    <circle cx="810" cy="124" r="5" />
+                    <circle cx="900" cy="116" r="5" />
+                    <circle cx="990" cy="111" r="5" />
+                  </g>
+                </svg>
+
+                <div class="chart-labels">
+                  @for (item of growthData; track item.mois) {
+                    <span>{{ item.mois }}</span>
+                  }
+                </div>
+              </div>
+
+              <div class="growth-values">
+                <div class="growth-value growth-value--height">
+                  <strong>104 cm</strong>
+                  <span>(+2 cm)</span>
+                </div>
+
+                <div class="growth-value growth-value--weight">
+                  <strong>16,8 kg</strong>
+                  <span>(+0,5 kg)</span>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="card consultations-card">
+            <div class="section-header">
+              <div class="section-title">
+                <span class="section-title__icon section-title__icon--teal">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1"
+                    />
+                    <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" />
+                    <circle cx="20" cy="10" r="2" />
+                  </svg>
+                </span>
+
+                <h2>Dernières consultations</h2>
+              </div>
+
+              <button type="button" class="card-link" (click)="voirConsultations()">
+                Voir toutes →
+              </button>
+            </div>
+
+            <div class="consultation-timeline">
+              @for (consultation of consultations(); track consultation.uuid) {
+                <button
+                  type="button"
+                  class="consultation-row"
+                  (click)="afficherConsultation(consultation)"
+                >
+                  <span class="timeline-line"></span>
+                  <span class="timeline-dot"></span>
+
+                  <span class="consultation-date">
+                    {{ formatDateConsultation(consultation.dateConsultation) }}
+                  </span>
+
+                  <span [class]="getStatutConsultationClass(consultation.statutConsultation)">
+                    {{ getStatutConsultationLabel(consultation.statutConsultation) }}
+                  </span>
+
+                  <span class="consultation-summary">
+                    <strong>
+                      {{ getTypeConsultationLabel(consultation.typeConsultation) }}
+                    </strong>
+                    <span>{{ consultation.motif }}</span>
+                  </span>
+
+                  <span class="consultation-arrow">›</span>
+                </button>
+              } @empty {
+                <div class="empty-state">
+                  <span class="empty-state-icon">🩺</span>
+                  <p>Aucune consultation enregistrée.</p>
+                </div>
+              }
+            </div>
+          </article>
+        </div>
+
+        <div class="record-right-column">
+          <!-- Vaccination -->
+          <article class="card vaccination-card">
+            <div class="section-header">
+              <div class="section-title">
+                <span class="section-title__icon section-title__icon--teal">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="m18 2 4 4" />
+                    <path d="m17 7 3-3" />
+                    <path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5" />
+                    <path d="m9 11 4 4" />
+                    <path d="m5 19-3 3" />
+                  </svg>
+                </span>
+
+                <h2>Statut vaccinal</h2>
+              </div>
+
+              <button type="button" class="card-link" (click)="voirCalendrierVaccination()">
+                Voir le calendrier →
+              </button>
+            </div>
+
+            <div class="vaccination-content">
+              <div class="vaccination-circle">
+                <svg viewBox="0 0 120 120">
+                  <circle class="vaccination-circle__track" cx="60" cy="60" r="48" />
+
+                  <circle class="vaccination-circle__progress" cx="60" cy="60" r="48" />
+                </svg>
+
+                <div class="vaccination-circle__content">
+                  <strong>{{ vaccinationProgress() }}%</strong>
+                  <span>À jour</span>
+                </div>
+
+                <div class="vaccination-syringe">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="m18 2 4 4" />
+                    <path d="m17 7 3-3" />
+                    <path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5" />
+                    <path d="m9 11 4 4" />
+                    <path d="m5 19-3 3" />
+                  </svg>
+                </div>
+              </div>
+
+              <div class="vaccination-list">
+                @for (vaccin of vaccins; track vaccin.nom) {
+                  <div class="vaccination-item">
+                    <span [class]="getVaccinStatusClass(vaccin)">
+                      @if (vaccin.statut === 'FAIT') {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                          <path d="m5 12 4 4L19 6" />
+                        </svg>
+                      } @else {
+                        <span>!</span>
+                      }
+                    </span>
+
+                    <span
+                      class="vaccination-name"
+                      [class.is-pending]="vaccin.statut === 'A_PREVOIR'"
+                    >
+                      {{ vaccin.nom }}
+                    </span>
+                  </div>
+                }
+              </div>
+            </div>
+          </article>
+          <article class="card treatment-card">
+            <div class="section-header">
+              <div class="section-title">
+                <span class="section-title__icon section-title__icon--teal">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="5" y="3" width="14" height="18" rx="2" />
+                    <path d="M9 3v4h6V3" />
+                    <path d="M9 14h6" />
+                    <path d="M9 17h4" />
+                  </svg>
+                </span>
+
+                <h2>Traitements en cours</h2>
+              </div>
+
+              <button type="button" class="card-link" (click)="selectTab('prescriptions')">
+                Voir tous →
+              </button>
+            </div>
+
+            <div class="treatment-content">
+              <div class="treatment-icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M6 2h12v20H6z" />
+                  <path d="M9 2v4h6V2" />
+                  <path d="M9 14h6" />
+                  <path d="M9 17h4" />
+                </svg>
+              </div>
+
+              <div class="treatment-details">
+                <strong>Amoxicilline 250 mg/5 ml</strong>
+                <span>5 ml 3×/j pendant 7 jours</span>
+              </div>
+
+              <span class="treatment-status">En cours</span>
+            </div>
+          </article>
+
+          <article class="card next-actions-card">
+            <div class="section-title">
+              <span class="section-title__icon section-title__icon--orange">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M13 2 3 14h9l-1 8 10-12h-9z" />
+                </svg>
+              </span>
+
+              <h2>Prochaines actions</h2>
+            </div>
+
+            <div class="next-actions-list">
+              @for (action of actionsSuivi; track action.libelle) {
+                <div class="next-action">
+                  <span class="next-action__icon">
+                    @if (action.type === 'vaccination') {
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="m18 2 4 4" />
+                        <path d="m17 7-3 3" />
+                        <path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5" />
+                        <path d="m9 11 4 4" />
+                      </svg>
+                    } @else {
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                      </svg>
+                    }
+                  </span>
+
+                  <span class="next-action__label">
+                    {{ action.libelle }}
+                  </span>
+
+                  <span
+                    class="next-action__date"
+                    [class.next-action__date--blue]="action.type === 'croissance'"
+                  >
+                    {{ action.date }}
+                  </span>
+                </div>
+              }
+            </div>
+          </article>
+        </div>
+      </main>
+    </div>
+  }
+
+  @if (activeTab() === 'consultations') {
+    <div class="record-tab-content">
+      <article class="card tab-card">
+        <div class="section-header">
+          <div class="section-title">
+            <span class="section-title__icon section-title__icon--teal">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1"
+                />
+                <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" />
+                <circle cx="20" cy="10" r="2" />
+              </svg>
+            </span>
+
+            <div>
+              <h2>Consultations</h2>
+              <span class="tab-card__subtitle">
+                Historique des consultations de {{ nomComplet }}
+              </span>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn--primary" (click)="nouvelleConsultation()">
+            Nouvelle consultation
+          </button>
+        </div>
+
+        <div class="full-consultation-list">
+          <div class="consultation-filters">
+            <div class="consultation-filter">
+              <label for="typeConsultation"> Type de consultation </label>
+
+              <select
+                id="typeConsultation"
+                [value]="typeConsultation() ?? ''"
+                (change)="changerTypeConsultation($any($event.target).value || null)"
+              >
+                <option value="">Tous les types</option>
+
+                @for (type of typesConsultation; track type) {
+                  <option [value]="type">
+                    {{ getTypeConsultationLabel(type) }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            <div class="consultation-filter">
+              <label for="statutConsultation"> Statut </label>
+
+              <select
+                id="statutConsultation"
+                [value]="statutConsultation() ?? ''"
+                (change)="changerStatutConsultation($any($event.target).value || null)"
+              >
+                <option value="">Tous les statuts</option>
+
+                @for (statut of statutsConsultation; track statut) {
+                  <option [value]="statut">
+                    {{ getStatutConsultationLabel(statut) }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            <div class="consultation-filter">
+              <label for="moisConsultation"> Mois </label>
+
+              <select
+                id="moisConsultation"
+                [value]="moisConsultation() ?? ''"
+                (change)="
+                  changerMoisConsultation(
+                    $any($event.target).value ? +$any($event.target).value : null
+                  )
+                "
+              >
+                <option value="">Tous les mois</option>
+
+                @for (mois of moisConsultationOptions; track mois.value) {
+                  <option [value]="mois.value">
+                    {{ mois.label }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            <div class="consultation-filter">
+              <label for="anneeConsultation"> Année </label>
+
+              <select
+                id="anneeConsultation"
+                [value]="anneeConsultation() ?? ''"
+                (change)="
+                  changerAnneeConsultation(
+                    $any($event.target).value ? +$any($event.target).value : null
+                  )
+                "
+              >
+                <option value="">Toutes les années</option>
+
+                @for (annee of anneesConsultation; track annee) {
+                  <option [value]="annee">
+                    {{ annee }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            @if (
+              typeConsultation() !== null ||
+              statutConsultation() !== null ||
+              moisConsultation() !== null ||
+              anneeConsultation() !== null
+            ) {
+              <button
+                type="button"
+                class="consultation-filter-reset"
+                (click)="reinitialiserFiltresConsultations()"
+              >
+                Réinitialiser
+              </button>
+            }
+          </div>
+
+          @if (chargementConsultations()) {
+            <div class="consultations-loading">
+              <div class="loading-spinner"></div>
+              <span>Chargement des consultations...</span>
+            </div>
+          } @else if (erreurConsultations()) {
+            <div class="consultations-error">
+              <span>{{ erreurConsultations() }}</span>
+
+              <button type="button" class="retry-button" (click)="chargerConsultations()">
+                Réessayer
+              </button>
+            </div>
+          } @else {
+            @for (consultation of consultationsPage(); track consultation.uuid) {
+              <button
+                type="button"
+                class="full-consultation-row"
+                (click)="afficherConsultation(consultation)"
+              >
+                <div class="full-consultation-date">
+                  {{ formatDateConsultation(consultation.dateConsultation) }}
+                </div>
+
+                <div class="full-consultation-main">
+                  <strong>
+                    {{ getTypeConsultationLabel(consultation.typeConsultation) }}
+                  </strong>
+
+                  <span>
+                    {{ consultation.motif }}
+                  </span>
+                </div>
+
+                <span [class]="getStatutConsultationClass(consultation.statutConsultation)">
+                  {{ getStatutConsultationLabel(consultation.statutConsultation) }}
+                </span>
+
+                <span class="consultation-arrow">›</span>
+              </button>
+            } @empty {
+              <div class="empty-state">
+                <span class="empty-state-icon">🩺</span>
+                <p>Aucune consultation enregistrée pour ce patient.</p>
+              </div>
+            }
+
+            @if (consultationTotalElements() > 0) {
+              <div class="consultation-pagination">
+                <div class="pagination-info">
+                  Affichage de
+                  <strong>{{ consultationPremierePage }}</strong>
+                  à
+                  <strong>{{ consultationDernierePage }}</strong>
+                  sur
+                  <strong>{{ consultationTotalElements() }}</strong>
+                  consultations
+                </div>
+
+                <div class="pagination-actions">
+                  <button
+                    type="button"
+                    class="pagination-button"
+                    [disabled]="consultationPage() === 0"
+                    (click)="consultationPagePrecedente()"
+                  >
+                    ← Précédent
+                  </button>
+
+                  <span class="pagination-current">
+                    Page {{ consultationPage() + 1 }} / {{ consultationTotalPages() }}
+                  </span>
+
+                  <button
+                    type="button"
+                    class="pagination-button"
+                    [disabled]="consultationPage() >= consultationTotalPages() - 1"
+                    (click)="consultationPageSuivante()"
+                  >
+                    Suivant →
+                  </button>
+                </div>
+              </div>
+            }
+          }
+        </div>
+      </article>
+    </div>
+  }
+
+  @if (activeTab() === 'appointments') {
+    <div class="record-tab-content">
+      <article class="card tab-card">
+        <div class="section-header">
+          <div class="section-title">
+            <span class="section-title__icon section-title__icon--teal">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+                <line x1="8" y1="14" x2="8" y2="14" />
+                <line x1="12" y1="14" x2="12" y2="14" />
+                <line x1="16" y1="14" x2="16" y2="14" />
+                <line x1="8" y1="18" x2="8" y2="18" />
+                <line x1="12" y1="18" x2="12" y2="18" />
+              </svg>
+            </span>
+
+            <div>
+              <h2>Rendez-vous</h2>
+              <span class="tab-card__subtitle">
+                Historique des rendez-vous de {{ nomComplet }}
+              </span>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn--primary" (click)="voirRendezVous()">
+            Nouveau rendez-vous
+          </button>
+        </div>
+
+        <div class="appointment-filters">
+          <button type="button" class="appointment-filter appointment-filter--active">Tous</button>
+
+          <button type="button" class="appointment-filter">À venir</button>
+
+          <button type="button" class="appointment-filter">Réalisés</button>
+
+          <button type="button" class="appointment-filter">Annulés</button>
+        </div>
+
+        <div class="full-appointment-list">
+          <div class="full-appointment-row">
+            <div class="full-appointment-date">
+              <strong>15</strong>
+              <span>Déc. 2026</span>
+            </div>
+
+            <div class="full-appointment-time">
+              <strong>10:30</strong>
+            </div>
+
+            <div class="full-appointment-main">
+              <strong>Contrôle croissance</strong>
+              <span>Avec Dr. Diallo</span>
+            </div>
+
+            <span class="appointment-list-status appointment-list-status--upcoming"> À venir </span>
+
+            <span class="appointment-list-arrow">›</span>
+          </div>
+
+          <div class="full-appointment-row">
+            <div class="full-appointment-date">
+              <strong>28</strong>
+              <span>Nov. 2026</span>
+            </div>
+
+            <div class="full-appointment-time">
+              <strong>09:00</strong>
+            </div>
+
+            <div class="full-appointment-main">
+              <strong>Consultation de suivi</strong>
+              <span>Avec Dr. Diallo</span>
+            </div>
+
+            <span class="appointment-list-status appointment-list-status--completed">
+              Réalisé
+            </span>
+
+            <span class="appointment-list-arrow">›</span>
+          </div>
+
+          <div class="full-appointment-row">
+            <div class="full-appointment-date">
+              <strong>15</strong>
+              <span>Oct. 2026</span>
+            </div>
+
+            <div class="full-appointment-time">
+              <strong>14:30</strong>
+            </div>
+
+            <div class="full-appointment-main">
+              <strong>Suivi pédiatrique</strong>
+              <span>Avec Dr. Diallo</span>
+            </div>
+
+            <span class="appointment-list-status appointment-list-status--cancelled"> Annulé </span>
+
+            <span class="appointment-list-arrow">›</span>
+          </div>
+
+          <div class="full-appointment-row">
+            <div class="full-appointment-date">
+              <strong>12</strong>
+              <span>Sept. 2026</span>
+            </div>
+
+            <div class="full-appointment-time">
+              <strong>11:00</strong>
+            </div>
+
+            <div class="full-appointment-main">
+              <strong>Vaccination</strong>
+              <span>Avec Dr. Diallo</span>
+            </div>
+
+            <span class="appointment-list-status appointment-list-status--completed">
+              Réalisé
+            </span>
+
+            <span class="appointment-list-arrow">›</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  }
+
+  @if (activeTab() === 'growth') {
+    <div class="record-tab-content">
+      <article class="card tab-card">
+        <div class="section-header">
+          <div class="section-title">
+            <span class="section-title__icon section-title__icon--teal">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                <polyline points="16 7 22 7 22 13" />
+              </svg>
+            </span>
+
+            <div>
+              <h2>Courbe de croissance</h2>
+              <span class="tab-card__subtitle"> Évolution du poids et de la taille </span>
+            </div>
+          </div>
+
+          <button type="button" class="period-selector">
+            12 derniers mois
+            <span>⌄</span>
+          </button>
+        </div>
+
+        <div class="growth-legend">
+          <span>
+            <i class="legend-dot legend-dot--weight"></i>
+            Poids (kg)
+          </span>
+
+          <span>
+            <i class="legend-dot legend-dot--height"></i>
+            Taille (cm)
+          </span>
+        </div>
+
+        <div class="growth-chart growth-chart--large">
+          <div class="chart-y-axis">
+            <span>100</span>
+            <span>15</span>
+            <span>10</span>
+            <span>5</span>
+            <span>0</span>
+          </div>
+
+          <div class="chart-area">
+            <div class="chart-grid">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+
+            <svg
+              class="growth-svg"
+              viewBox="0 0 1000 240"
+              preserveAspectRatio="none"
+              aria-label="Évolution du poids et de la taille"
+            >
+              <polyline
+                class="growth-line growth-line--height"
+                points="
+                  0,150 90,136 180,122 270,116
+                  360,110 450,103 540,93 630,91
+                  720,84 810,77 900,70 990,60
+                "
+              />
+
+              <polyline
+                class="growth-line growth-line--weight"
+                points="
+                  0,175 90,169 180,164 270,160
+                  360,156 450,150 540,141 630,139
+                  720,132 810,124 900,116 990,111
+                "
+              />
+
+              <g class="growth-points growth-points--height">
+                @for (point of growthData; track point.mois; let i = $index) {
+                  <circle
+                    [attr.cx]="i * 90"
+                    [attr.cy]="[150, 136, 122, 116, 110, 103, 93, 91, 84, 77, 70, 60][i]"
+                    r="5"
+                  />
+                }
+              </g>
+
+              <g class="growth-points growth-points--weight">
+                @for (point of growthData; track point.mois; let i = $index) {
+                  <circle
+                    [attr.cx]="i * 90"
+                    [attr.cy]="[175, 169, 164, 160, 156, 150, 141, 139, 132, 124, 116, 111][i]"
+                    r="5"
+                  />
+                }
+              </g>
+            </svg>
+
+            <div class="chart-labels">
+              @for (item of growthData; track item.mois) {
+                <span>{{ item.mois }}</span>
+              }
+            </div>
+          </div>
+
+          <div class="growth-values">
+            <div class="growth-value growth-value--height">
+              <strong>104 cm</strong>
+              <span>(+2 cm)</span>
+            </div>
+
+            <div class="growth-value growth-value--weight">
+              <strong>16,8 kg</strong>
+              <span>(+0,5 kg)</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  }
+
+  @if (activeTab() === 'vaccinations') {
+    <div class="record-tab-content">
+      <article class="card tab-card">
+        <div class="section-header">
+          <div class="section-title">
+            <span class="section-title__icon section-title__icon--teal">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m18 2 4 4" />
+                <path d="m17 7-3 3" />
+                <path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5" />
+                <path d="m9 11 4 4" />
+              </svg>
+            </span>
+
+            <div>
+              <h2>Vaccinations</h2>
+              <span class="tab-card__subtitle"> Statut vaccinal de {{ nomComplet }} </span>
+            </div>
+          </div>
+
+          <span class="vaccination-progress-badge"> {{ vaccinationProgress() }}% à jour </span>
+        </div>
+
+        <div class="vaccination-detail-list">
+          @for (vaccin of vaccins; track vaccin.nom) {
+            <div class="vaccination-detail-row">
+              <span [class]="getVaccinStatusClass(vaccin)">
+                @if (vaccin.statut === 'FAIT') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <path d="m5 12 4 4L19 6" />
+                  </svg>
+                } @else {
+                  <span>!</span>
+                }
+              </span>
+
+              <div>
+                <strong>{{ vaccin.nom }}</strong>
+
+                <span [class.is-pending]="vaccin.statut === 'A_PREVOIR'">
+                  {{ vaccin.statut === 'FAIT' ? 'Vaccination effectuée' : 'Vaccination à prévoir' }}
+                </span>
+              </div>
+            </div>
+          }
+        </div>
+      </article>
+    </div>
+  }
+
+  @if (activeTab() === 'prescriptions') {
+    <div class="record-tab-content">
+      <article class="card tab-card">
+        <div class="section-header">
+          <div class="section-title">
+            <span class="section-title__icon section-title__icon--teal">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+            </span>
+
+            <div>
+              <h2>Prescriptions</h2>
+              <span class="tab-card__subtitle"> Traitements prescrits au patient </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="prescription-list">
+          @for (prescription of prescriptions; track prescription.date + prescription.medicament) {
+            <div class="prescription-row">
+              <div class="prescription-date">
+                {{ prescription.date }}
+              </div>
+
+              <div class="prescription-main">
+                <strong>{{ prescription.medicament }}</strong>
+
+                <span>
+                  {{ prescription.posologie }}
+                  ·
+                  {{ prescription.duree }}
+                </span>
+              </div>
+
+              <span [class]="getPrescriptionStatusClass(prescription.statut)">
+                {{ prescription.statut === 'EN_COURS' ? 'En cours' : 'Terminée' }}
+              </span>
+            </div>
+          }
+        </div>
+      </article>
+    </div>
+  }
+
+  @if (activeTab() === 'history') {
+    <div class="record-tab-content">
+      <article class="card tab-card">
+        <div class="section-header">
+          <div class="section-title">
+            <span class="section-title__icon section-title__icon--teal">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 12a9 9 0 1 0 3-6.7" />
+                <polyline points="3 4 3 10 9 10" />
+                <polyline points="12 7 12 12 15 14" />
+              </svg>
+            </span>
+
+            <div>
+              <h2>Historique médical</h2>
+              <span class="tab-card__subtitle"> Événements enregistrés dans le dossier </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="medical-history-list">
+          @for (element of historiqueMedical; track element.date + element.type) {
+            <div class="medical-history-row">
+              <span class="medical-history-dot"></span>
+
+              <div class="medical-history-date">
+                {{ element.date }}
+              </div>
+
+              <div class="medical-history-main">
+                <strong>{{ element.type }}</strong>
+                <span>{{ element.description }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </article>
+    </div>
+  }
+</section>

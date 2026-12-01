@@ -93,13 +93,8 @@ export class PatientListComponent implements OnInit {
     void this.router.navigate(['/patient/edit', patient.uuid]);
   }
 
-  nouvelleConsultation(patient: PatientListeResponse): void {
-    void this.router.navigate(
-      ['/consultation/create'],
-      {
-        queryParams: { patientUuid: patient.uuid }
-      }
-    );
+  voirDossier(patient: PatientListeResponse): void {
+    void this.router.navigate(['/patient/dossier', patient.uuid]);
   }
 
   supprimerPatient(patient: PatientListeResponse): void {

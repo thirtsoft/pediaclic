@@ -11,6 +11,7 @@ import { StatutConsultation } from '@core/models/consultation/statut-consultatio
 import { PageResponse } from '@core/shared/page-response.model';
 import { ResponseVO } from '@core/shared/response-vo.model';
 import { environment } from '@env/environment';
+import { ConsultationPatientRechercheRequest } from '@core/models/consultation/consultation-patient-recherche-request.model';
 
 
 @Injectable({
@@ -23,11 +24,22 @@ export class ConsultationService {
   private readonly apiUrl = `${environment.apiUrl}/consultations`;
 
 
+  rechercherParPatientParPage(request: ConsultationPatientRechercheRequest, page: number, size: number): Observable<ResponseVO<PageResponse<ConsultationListeResponse>>>{
+    const params = new HttpParams().set('page', page).set('size', size);
+    return this.http.post<ResponseVO<PageResponse<ConsultationListeResponse>>>(
+      `${this.apiUrl}/patient/search/page`, request, { params }
+    );
+  }
+
   rechercher(criteria: ConsultationRechercheRequest, page = 0, size = 10): Observable<ResponseVO<PageResponse<ConsultationListeResponse>>> {
     const params = new HttpParams().set('page', page).set('size', size);
     return this.http.post<ResponseVO<PageResponse<ConsultationListeResponse>>>(
       `${this.apiUrl}/search/page`, criteria, { params }
     );
+  }
+
+  rechercherDernieresParPatient(patientUuid: string): Observable<ConsultationListeResponse[]> {
+    return this.http.get<ConsultationListeResponse[]>(`${this.apiUrl}/patient/${patientUuid}/dernieres`);
   }
 
   rechercherParPatient(patientUuid: string): Observable<ConsultationListeResponse[]> {

@@ -19,4 +19,5 @@ export interface PatientResponse {
   antecedentsNeonataux: string[];
   recordStatus: RecordStatus;
   parents: RelationParentPatientResponse[];
+  photoUrl?: string;
 }
