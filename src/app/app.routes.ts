@@ -29,6 +29,14 @@ export const routes: Routes = [
   },
 
   {
+    path: 'consultation',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./features/consultation/consultation.routes')
+        .then(m => m.CONSULTATION_ROUTES)
+  },
+
+  {
     path: 'medecin',
     canActivate: [authGuard],
     loadChildren: () =>

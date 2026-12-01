@@ -1,0 +1,579 @@
+@use '../../../../../styles/variables' as *;
+
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.consultation-page,
+.consultation-page * {
+  box-sizing: border-box;
+}
+
+.consultation-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: $pediasaas-navy;
+}
+
+.card {
+  background: $pediasaas-white;
+  border: 1px solid $pediasaas-border;
+  border-radius: $pediasaas-radius-card;
+  box-shadow: $pediasaas-shadow-soft;
+  padding: 1.15rem 1.3rem;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden; // Garantit qu'aucun champ n'excède la carte
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.95rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: $pediasaas-navy;
+}
+
+.card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: $pediasaas-teal-light;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+// ==========================================================================
+// BANDEAU PATIENT
+// ==========================================================================
+.patient-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+
+  &__main {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+.patient-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: $pediasaas-teal-light;
+  color: $pediasaas-teal-dark;
+  font-weight: 800;
+  font-size: 0.95rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.patient-meta {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.patient-selector-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.patient-select {
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid $pediasaas-border;
+  background: $pediasaas-white;
+  color: $pediasaas-navy;
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 0.42rem 0.7rem;
+  border-radius: $pediasaas-radius-input;
+
+  &:focus {
+    outline: none;
+    border-color: $pediasaas-teal;
+  }
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.7rem;
+  border-radius: $pediasaas-radius-pill;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+
+  &--status {
+    background: rgba(255, 138, 61, 0.16);
+    color: #c25308;
+
+    &.is-done {
+      background: $pediasaas-success-background;
+      color: $pediasaas-success;
+    }
+  }
+
+  &--alert {
+    background: rgba(220, 75, 87, 0.14);
+    color: $pediasaas-danger;
+    border: 1px solid rgba(220, 75, 87, 0.25);
+  }
+}
+
+.last-visit-box {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border-radius: $pediasaas-radius-input;
+  background: $pediasaas-background;
+  border: 1px solid $pediasaas-border;
+  font-size: 0.84rem;
+  color: $pediasaas-text;
+}
+
+.last-visit-parent {
+  color: $pediasaas-muted;
+}
+
+.feedback-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: $pediasaas-radius-input;
+  background: $pediasaas-teal-light;
+  color: $pediasaas-navy-dark;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.feedback-close {
+  border: none;
+  background: transparent;
+  font-size: 1.15rem;
+  cursor: pointer;
+  color: inherit;
+}
+
+// ==========================================================================
+// WORKSPACE 2 COLONNES (ANTI-DÉBORDEMENT STRICT)
+// ==========================================================================
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.15rem;
+  width: 100%;
+  min-width: 0;
+
+  @media (min-width: 1100px) {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+    align-items: start;
+  }
+}
+
+.col-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  min-width: 0;
+}
+
+.context-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 0.95rem;
+
+  @media (min-width: 640px) {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.9fr);
+  }
+}
+
+.field {
+  min-width: 0;
+}
+
+// Constantes vitales horizontales avec unité intégrée
+.vitals-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  min-width: 0;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.vital-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+
+  label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: $pediasaas-navy;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    small {
+      font-weight: 500;
+      color: $pediasaas-muted;
+    }
+  }
+}
+
+.unit-box {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.unit-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: $pediasaas-muted;
+  flex-shrink: 0;
+}
+
+// ==========================================================================
+// NOTES SOAP (LABEL À GAUCHE + INPUT À DROITE)
+// ==========================================================================
+.soap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.soap-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.3rem;
+  align-items: center;
+  min-width: 0;
+
+  @media (min-width: 640px) {
+    grid-template-columns: 135px minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+}
+
+.soap-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: $pediasaas-navy;
+  min-width: 0;
+}
+
+.soap-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  width: 100%;
+}
+
+// ==========================================================================
+// ORDONNANCE & POSOLOGIE
+// ==========================================================================
+.med-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 0.85rem;
+  min-width: 0;
+}
+
+.med-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 0.45rem;
+  align-items: center;
+  min-width: 0;
+
+  @media (min-width: 768px) {
+    grid-template-columns:
+      20px minmax(0, 1.3fr) 12px minmax(0, 1.3fr) minmax(0, 0.75fr) minmax(0, 0.7fr)
+      28px;
+  }
+}
+
+.med-index {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: $pediasaas-navy;
+}
+
+.med-dash {
+  display: none;
+  color: $pediasaas-muted;
+  font-weight: 700;
+
+  @media (min-width: 768px) {
+    display: inline;
+  }
+}
+
+.icon-delete {
+  border: none;
+  background: transparent;
+  color: $pediasaas-muted;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  justify-self: center;
+
+  &:hover {
+    color: $pediasaas-danger;
+    background: rgba(220, 75, 87, 0.08);
+  }
+}
+
+.btn-add-med {
+  border: none;
+  background: transparent;
+  color: $pediasaas-navy;
+  font-weight: 700;
+  font-size: 0.86rem;
+  padding: 0.25rem 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+
+  &:hover {
+    color: $pediasaas-teal-dark;
+  }
+}
+
+// ==========================================================================
+// SUIVI & PROCHAIN RENDEZ-VOUS
+// ==========================================================================
+.follow-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.85rem;
+  min-width: 0;
+}
+
+.follow-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: $pediasaas-navy;
+}
+
+.follow-pill {
+  background: $pediasaas-background;
+  border: 1px solid $pediasaas-border;
+  color: $pediasaas-navy;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.28rem 0.65rem;
+  border-radius: 8px;
+}
+
+.follow-date {
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.pill-btn {
+  border: 1px solid $pediasaas-border;
+  background: $pediasaas-white;
+  color: $pediasaas-navy;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.38rem 0.85rem;
+  border-radius: 9px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+
+  &:hover {
+    border-color: $pediasaas-teal;
+    background: rgba(0, 180, 182, 0.06);
+  }
+}
+
+// ==========================================================================
+// CHAMPS & BOUTONS (FOND BLANC PROPRE, SANS DÉBORDEMENT)
+// ==========================================================================
+.input {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.52rem 0.7rem;
+  border-radius: 9px;
+  border: 1px solid $pediasaas-border;
+  background: $pediasaas-white;
+  color: $pediasaas-navy;
+  font-size: 0.86rem;
+  font-family: inherit;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &--compact,
+  &--sm {
+    padding: 0.42rem 0.55rem;
+    font-size: 0.82rem;
+  }
+
+  &::placeholder {
+    color: $pediasaas-muted;
+    opacity: 0.75;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $pediasaas-teal;
+    box-shadow: 0 0 0 3px rgba(0, 180, 182, 0.12);
+  }
+}
+
+.field-error {
+  color: $pediasaas-danger;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.form-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.btn {
+  border: none;
+  border-radius: 10px;
+  padding: 0.65rem 1.2rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+
+  &:active {
+    transform: translateY(1px);
+  }
+}
+
+.btn-sm {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.btn-primary {
+  background: $pediasaas-teal;
+  color: $pediasaas-white;
+  box-shadow: $pediasaas-shadow-button;
+
+  &:hover {
+    background: $pediasaas-teal-dark;
+  }
+}
+
+.btn-secondary {
+  background: $pediasaas-white;
+  color: $pediasaas-navy;
+  border: 1px solid $pediasaas-border;
+
+  &:hover {
+    background: $pediasaas-background;
+  }
+}
+
+.btn-soft {
+  background: $pediasaas-background;
+  color: $pediasaas-navy;
+  border: 1px solid $pediasaas-border;
+
+  &:hover {
+    background: $pediasaas-teal-light;
+    color: $pediasaas-teal-dark;
+  }
+}
+
+.btn-ghost {
+  background: $pediasaas-white;
+  color: $pediasaas-navy;
+  border: 1px solid $pediasaas-border;
+
+  &:hover {
+    background: $pediasaas-background;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}

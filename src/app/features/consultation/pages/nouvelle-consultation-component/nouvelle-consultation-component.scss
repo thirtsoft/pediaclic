@@ -1,0 +1,1600 @@
+// ==========================================================================
+// PediaSaaS — Consultation
+// ==========================================================================
+
+$navy: #0f2557;
+$navy-dark: #092453;
+
+$teal: #00b4b6;
+$teal-dark: #079e9d;
+$teal-light: #ddf8f6;
+
+$orange: #ff8a3d;
+
+$text: #233f70;
+$muted: #64748b;
+
+$background: #f3f8fc;
+$white: #ffffff;
+
+$border: #e2edf7;
+
+$danger: #dc4b57;
+
+$success: #0b7a5e;
+$success-bg: #e3f9f3;
+
+$blue-light: #eef7ff;
+$green-light: #edf9f4;
+$orange-light: #fff4e9;
+$yellow-light: #fff9e8;
+
+$radius-card: 18px;
+$radius-input: 10px;
+$radius-pill: 999px;
+
+$shadow-card: 0 4px 20px rgba(15, 37, 87, 0.05);
+$shadow-soft: 0 8px 25px rgba(15, 37, 87, 0.08);
+$shadow-modal: 0 25px 70px rgba(15, 37, 87, 0.2);
+
+// ==========================================================================
+// HOST
+// ==========================================================================
+
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  color: $text;
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+// ==========================================================================
+// PAGE
+// ==========================================================================
+
+.consultation-page {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+// ==========================================================================
+// HEADER
+// ==========================================================================
+
+.consultation-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+
+  &__identity {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 1050px) {
+    align-items: flex-start;
+    flex-direction: column;
+
+    &__actions {
+      width: 100%;
+    }
+  }
+}
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 38px;
+  padding: 0 0.8rem;
+  border: 1px solid $border;
+  border-radius: $radius-pill;
+  background: $white;
+  color: $text;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover {
+    border-color: rgba($teal, 0.5);
+    color: $teal-dark;
+    background: rgba($teal, 0.04);
+  }
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+
+  &__icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: rgba($teal, 0.1);
+    color: $teal;
+
+    svg {
+      width: 24px;
+      height: 24px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  h1 {
+    margin: 0;
+    color: $navy;
+    font-size: 1.35rem;
+    line-height: 1.2;
+    font-weight: 800;
+  }
+
+  p {
+    margin: 0.2rem 0 0;
+    color: $muted;
+    font-size: 0.76rem;
+  }
+
+  @media (max-width: 600px) {
+    h1 {
+      font-size: 1.1rem;
+    }
+
+    p {
+      display: none;
+    }
+  }
+}
+
+// ==========================================================================
+// BUTTONS
+// ==========================================================================
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 38px;
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 0.78rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &--primary {
+    background: linear-gradient(135deg, $teal, #12c4c2);
+    color: $white;
+    box-shadow: 0 5px 14px rgba($teal, 0.22);
+
+    &:hover:not(:disabled) {
+      box-shadow: 0 8px 18px rgba($teal, 0.28);
+    }
+  }
+
+  &--secondary {
+    background: $white;
+    color: $navy;
+    border-color: $border;
+
+    &:hover:not(:disabled) {
+      border-color: rgba($teal, 0.45);
+      color: $teal-dark;
+    }
+  }
+
+  &--small {
+    min-height: 34px;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.75rem;
+  }
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.75rem;
+  border-radius: $radius-pill;
+  font-size: 0.75rem;
+  font-weight: 750;
+
+  &--success {
+    color: $success;
+    background: $success-bg;
+  }
+}
+
+// ==========================================================================
+// PATIENT CARD
+// ==========================================================================
+
+.patient-card {
+  display: grid;
+  grid-template-columns: minmax(250px, 1.15fr) 1px minmax(190px, 0.8fr) 1px minmax(220px, 0.9fr);
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  margin-bottom: 0.9rem;
+  background: $white;
+  border: 1px solid $border;
+  border-radius: $radius-card;
+  box-shadow: $shadow-card;
+
+  &__identity {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-width: 0;
+  }
+
+  &__separator {
+    width: 1px;
+    height: 55px;
+    background: $border;
+  }
+
+  &__cabinet,
+  &__last {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  &__cabinet strong,
+  &__last strong {
+    display: block;
+    color: $navy;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+
+  &__cabinet span,
+  &__last span {
+    display: block;
+    margin-top: 0.15rem;
+    color: $muted;
+    font-size: 0.7rem;
+  }
+
+  &__last {
+    padding: 0.55rem 0.75rem;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #eefaf8, #f5fcfb);
+  }
+
+  @media (max-width: 1100px) {
+    grid-template-columns: 1fr 1fr;
+
+    &__separator {
+      display: none;
+    }
+
+    &__last {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 650px) {
+    grid-template-columns: 1fr;
+
+    &__last {
+      grid-column: auto;
+    }
+  }
+}
+
+.patient-avatar {
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #dff7f6, #bceeed);
+  color: $teal-dark;
+  border: 3px solid $white;
+  box-shadow: 0 3px 12px rgba($navy, 0.08);
+
+  span {
+    font-size: 1.45rem;
+    font-weight: 800;
+  }
+}
+
+.patient-info {
+  min-width: 0;
+}
+
+.patient-name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+
+  h2 {
+    margin: 0;
+    color: $navy;
+    font-size: 1.05rem;
+    font-weight: 800;
+  }
+}
+
+.gender-badge {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf6ff;
+  color: #287ac4;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.patient-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  color: $muted;
+  font-size: 0.72rem;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .meta-separator {
+    color: #b3c0cf;
+  }
+}
+
+.info-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 11px;
+
+  svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &--orange {
+    color: $orange;
+    background: $orange-light;
+  }
+
+  &--teal {
+    color: $teal-dark;
+    background: $teal-light;
+  }
+}
+
+// ==========================================================================
+// WORKSPACE
+// ==========================================================================
+
+.consultation-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  align-items: start;
+  gap: 0.9rem;
+
+  @media (max-width: 1200px) {
+    grid-template-columns: minmax(0, 1fr) 290px;
+  }
+
+  @media (max-width: 950px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.consultation-main {
+  min-width: 0;
+}
+
+// ==========================================================================
+// TABS
+// ==========================================================================
+
+.consultation-tabs {
+  display: flex;
+  gap: 0.35rem;
+  margin-bottom: 0.7rem;
+  padding: 0 0.15rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.consultation-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 43px;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid $border;
+  border-radius: 12px 12px 0 0;
+  background: rgba($white, 0.75);
+  color: $text;
+  font-size: 0.75rem;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: 0.2s ease;
+
+  svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  b {
+    min-width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: $radius-pill;
+    background: rgba($teal, 0.12);
+    color: $teal-dark;
+    font-size: 0.65rem;
+  }
+
+  &:hover {
+    color: $teal-dark;
+    background: $white;
+  }
+
+  &.is-active {
+    color: $navy;
+    background: $white;
+    border-color: $teal;
+    box-shadow: 0 -2px 8px rgba($teal, 0.05);
+
+    svg {
+      color: $teal;
+    }
+  }
+}
+
+// ==========================================================================
+// CONSULTATION FORM
+// ==========================================================================
+
+.consultation-form {
+  padding: 1rem;
+  background: $white;
+  border: 1px solid $border;
+  border-radius: 0 $radius-card $radius-card $radius-card;
+  box-shadow: $shadow-card;
+}
+
+.medical-section {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid #edf2f7;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin-bottom: 0.55rem;
+}
+
+.section-number {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: $teal-light;
+  color: $teal-dark;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.section-heading h3 {
+  margin: 0;
+  color: $navy;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.section-required,
+.section-hint {
+  display: block;
+  margin-top: 0.12rem;
+  color: $muted;
+  font-size: 0.65rem;
+  font-weight: 500;
+}
+
+.section-required {
+  color: $orange;
+}
+
+.field-wrapper {
+  position: relative;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid $border;
+  border-radius: $radius-input;
+  background: #fbfdff;
+  color: $text;
+  font: inherit;
+  font-size: 0.76rem;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+
+  &:focus {
+    border-color: rgba($teal, 0.65);
+    background: $white;
+    box-shadow: 0 0 0 3px rgba($teal, 0.08);
+  }
+
+  &::placeholder {
+    color: #9aabc0;
+  }
+}
+
+input,
+select {
+  min-height: 40px;
+  padding: 0.55rem 0.7rem;
+}
+
+textarea {
+  min-height: 95px;
+  padding: 0.7rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.field-counter {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.45rem;
+  color: #94a3b8;
+  font-size: 0.62rem;
+}
+
+.is-invalid {
+  border-color: rgba($danger, 0.7) !important;
+}
+
+.field-error {
+  display: block;
+  margin-top: 0.3rem;
+  color: $danger;
+  font-size: 0.68rem;
+}
+
+.vitals-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.55rem;
+
+  @media (max-width: 850px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.vital-field {
+  display: block;
+  padding: 0.55rem;
+  border: 1px solid #e4edf6;
+  border-radius: 12px;
+  background: #f7fbfe;
+
+  input {
+    min-height: 34px;
+    margin-top: 0.3rem;
+    padding: 0.4rem 0.55rem;
+    background: $white;
+    font-size: 0.74rem;
+  }
+}
+
+.vital-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: $text;
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.vital-icon {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  font-size: 0.72rem;
+
+  &--weight {
+    color: #5367b6;
+    background: #eef0ff;
+  }
+
+  &--height {
+    color: #008f92;
+    background: #e4f8f7;
+  }
+
+  &--head {
+    color: #9271b7;
+    background: #f2ebfa;
+  }
+
+  &--temperature {
+    color: #d57639;
+    background: #fff0e4;
+  }
+}
+
+.medical-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+
+  @media (max-width: 700px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ==========================================================================
+// TAB CONTENT
+// ==========================================================================
+
+.tab-content {
+  min-height: 450px;
+  padding: 1rem;
+  background: $white;
+  border: 1px solid $border;
+  border-radius: 0 $radius-card $radius-card $radius-card;
+  box-shadow: $shadow-card;
+}
+
+.tab-content__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid #edf2f7;
+
+  h2 {
+    margin: 0;
+    color: $navy;
+    font-size: 0.98rem;
+    font-weight: 800;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+    color: $muted;
+    font-size: 0.7rem;
+  }
+}
+
+.count-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 27px;
+  padding: 0.3rem 0.6rem;
+  border-radius: $radius-pill;
+  background: $teal-light;
+  color: $teal-dark;
+  font-size: 0.68rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+// ==========================================================================
+// ACTIONS
+// ==========================================================================
+
+.actions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+.action-history-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid $border;
+  border-radius: 13px;
+  background: #fcfeff;
+  transition: 0.2s ease;
+
+  &:hover {
+    border-color: rgba($teal, 0.35);
+    box-shadow: $shadow-card;
+  }
+
+  &__icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: $blue-light;
+    font-size: 1.05rem;
+
+    &.is-prescription {
+      background: #edf5ff;
+    }
+
+    &.is-vaccination {
+      background: $teal-light;
+    }
+
+    &.is-growth {
+      background: $green-light;
+    }
+
+    &.is-examen {
+      background: #eef8ff;
+    }
+
+    &.is-appointment {
+      background: $orange-light;
+    }
+
+    &.is-orientation {
+      background: $yellow-light;
+    }
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+
+    h3 {
+      margin: 0;
+      color: $navy;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+  }
+
+  p {
+    margin: 0.25rem 0;
+    color: $muted;
+    font-size: 0.68rem;
+  }
+}
+
+.action-status {
+  padding: 0.25rem 0.5rem;
+  border-radius: $radius-pill;
+  background: $success-bg;
+  color: $success;
+  font-size: 0.6rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.action-date {
+  color: #94a3b8;
+  font-size: 0.62rem;
+}
+
+// ==========================================================================
+// TIMELINE
+// ==========================================================================
+
+.timeline {
+  margin-top: 1rem;
+}
+
+.timeline-item {
+  display: grid;
+  grid-template-columns: 48px 25px 1fr;
+  min-height: 68px;
+
+  &__time {
+    padding-top: 0.05rem;
+    color: $muted;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  &__line {
+    position: relative;
+    display: flex;
+    justify-content: center;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 18px;
+      bottom: -1px;
+      width: 1px;
+      background: $border;
+    }
+  }
+
+  &:last-child {
+    .timeline-item__line::after {
+      display: none;
+    }
+  }
+
+  &__content {
+    padding: 0 0 1rem 0.75rem;
+
+    h3 {
+      margin: 0;
+      color: $navy;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    p {
+      margin: 0.2rem 0 0;
+      color: $muted;
+      font-size: 0.68rem;
+      line-height: 1.45;
+    }
+  }
+}
+
+.timeline-dot {
+  position: relative;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: $teal;
+  border: 2px solid $white;
+  box-shadow: 0 0 0 2px rgba($teal, 0.15);
+}
+
+// ==========================================================================
+// NOTES
+// ==========================================================================
+
+.note-editor {
+  display: flex;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  padding: 0.75rem;
+  border: 1px solid $border;
+  border-radius: 13px;
+  background: #fbfdff;
+
+  &__icon {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: $yellow-light;
+  }
+
+  &__field {
+    flex: 1;
+    min-width: 0;
+
+    textarea {
+      min-height: 80px;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      padding: 0.25rem;
+
+      &:focus {
+        box-shadow: none;
+      }
+    }
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.35rem;
+    padding-top: 0.45rem;
+    border-top: 1px solid #edf2f7;
+
+    span {
+      color: #94a3b8;
+      font-size: 0.62rem;
+    }
+  }
+
+  @media (max-width: 520px) {
+    &__icon {
+      display: none;
+    }
+  }
+}
+
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.note-card {
+  padding: 0.8rem;
+  border: 1px solid $border;
+  border-radius: 13px;
+  background: $white;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+
+    div {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    strong {
+      color: $navy;
+      font-size: 0.72rem;
+    }
+
+    span {
+      color: $muted;
+      font-size: 0.62rem;
+    }
+  }
+
+  p {
+    margin: 0.55rem 0 0;
+    color: $text;
+    font-size: 0.73rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+  }
+}
+
+.icon-button {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: $muted;
+  font-size: 1rem;
+  cursor: pointer;
+
+  &--danger:hover {
+    background: rgba($danger, 0.08);
+    color: $danger;
+  }
+}
+
+// ==========================================================================
+// EMPTY STATE
+// ==========================================================================
+
+.empty-state {
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+
+  &--small {
+    min-height: 220px;
+  }
+
+  &__icon {
+    width: 55px;
+    height: 55px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 0.7rem;
+    border-radius: 16px;
+    background: $teal-light;
+    color: $teal-dark;
+    font-size: 1.25rem;
+
+    svg {
+      width: 25px;
+      height: 25px;
+      fill: currentColor;
+    }
+  }
+
+  h3 {
+    margin: 0;
+    color: $navy;
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+
+  p {
+    max-width: 380px;
+    margin: 0.35rem 0 0.9rem;
+    color: $muted;
+    font-size: 0.7rem;
+    line-height: 1.5;
+  }
+}
+
+// ==========================================================================
+// RIGHT SIDEBAR
+// ==========================================================================
+
+.consultation-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  position: sticky;
+  top: 70px;
+
+  @media (max-width: 950px) {
+    position: static;
+  }
+}
+
+.side-card {
+  padding: 0.85rem;
+  background: $white;
+  border: 1px solid $border;
+  border-radius: $radius-card;
+  box-shadow: $shadow-card;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+
+    h2 {
+      margin: 0;
+      color: $navy;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+  }
+
+  &__title-icon {
+    width: 31px;
+    height: 31px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: $teal-light;
+    color: $teal-dark;
+
+    svg {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    &--success {
+      background: $success-bg;
+      color: $success;
+    }
+  }
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.action-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 105px;
+  padding: 0.65rem 0.45rem;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $shadow-soft;
+    border-color: rgba($teal, 0.2);
+  }
+
+  &__icon {
+    font-size: 1.25rem;
+    margin-bottom: 0.35rem;
+  }
+
+  strong {
+    color: $navy;
+    font-size: 0.7rem;
+    font-weight: 800;
+  }
+
+  small {
+    margin-top: 0.18rem;
+    color: $muted;
+    font-size: 0.61rem;
+  }
+
+  &--blue {
+    background: #edf5ff;
+  }
+
+  &--teal {
+    background: #eafaf8;
+  }
+
+  &--sky {
+    background: #edf8ff;
+  }
+
+  &--green {
+    background: #eefaf4;
+  }
+
+  &--orange {
+    background: #fff4e9;
+  }
+
+  &--yellow {
+    background: #fff9ea;
+  }
+}
+
+// ==========================================================================
+// SUMMARY
+// ==========================================================================
+
+.summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  span:first-child {
+    color: $muted;
+    font-size: 0.68rem;
+  }
+
+  strong {
+    color: $navy;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-align: right;
+  }
+}
+
+.summary-status {
+  display: inline-flex;
+  padding: 0.25rem 0.55rem;
+  border-radius: $radius-pill;
+  background: #fff5dc;
+  color: #a36b0b;
+  font-size: 0.62rem;
+  font-weight: 750;
+
+  &--done {
+    background: $success-bg;
+    color: $success;
+  }
+}
+
+// ==========================================================================
+// ACTION MODAL
+// ==========================================================================
+
+.action-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 37, 87, 0.42);
+  backdrop-filter: blur(3px);
+}
+
+.action-modal {
+  width: min(700px, 100%);
+  max-height: calc(100vh - 2rem);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: $white;
+  border: 1px solid rgba($border, 0.9);
+  border-radius: 20px;
+  box-shadow: $shadow-modal;
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.1rem;
+    border-bottom: 1px solid $border;
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  &__icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: $teal-light;
+    font-size: 1.15rem;
+  }
+
+  h2 {
+    margin: 0;
+    color: $navy;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+
+  p {
+    margin: 0.2rem 0 0;
+    color: $muted;
+    font-size: 0.68rem;
+  }
+
+  &__body {
+    overflow-y: auto;
+    padding: 1rem 1.1rem;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.55rem;
+    padding: 0.85rem 1.1rem;
+    border-top: 1px solid $border;
+    background: #fbfdff;
+  }
+}
+
+.modal-close {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: $muted;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    background: $background;
+    color: $navy;
+  }
+}
+
+.modal-section {
+  margin-bottom: 1rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &__heading {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.5rem;
+
+    strong {
+      color: $navy;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    small {
+      color: $muted;
+      font-size: 0.65rem;
+    }
+  }
+}
+
+.demo-medication {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 0.7fr;
+  gap: 0.55rem;
+  padding: 0.7rem;
+  border: 1px solid $border;
+  border-radius: 12px;
+  background: #fbfdff;
+
+  @media (max-width: 650px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.demo-medication__field {
+  label {
+    display: block;
+    margin-bottom: 0.3rem;
+    color: $muted;
+    font-size: 0.62rem;
+    font-weight: 700;
+  }
+}
+
+.modal-add-button {
+  margin-top: 0.45rem;
+  border: none;
+  background: transparent;
+  color: $teal-dark;
+  font-size: 0.68rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.modal-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+
+  &--three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @media (max-width: 650px) {
+    grid-template-columns: 1fr;
+
+    &--three {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  label,
+  .modal-full-field {
+    display: block;
+
+    span {
+      display: block;
+      margin-bottom: 0.3rem;
+      color: $text;
+      font-size: 0.66rem;
+      font-weight: 750;
+    }
+  }
+}
+
+.modal-full-field {
+  margin-top: 0.75rem;
+}
+
+.modal-info {
+  margin-top: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  background: $background;
+  color: $muted;
+  font-size: 0.67rem;
+  line-height: 1.45;
+}
+
+// ==========================================================================
+// RESPONSIVE
+// ==========================================================================
+
+@media (max-width: 767px) {
+  .consultation-header__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    .button,
+    .status-badge {
+      width: 100%;
+    }
+  }
+
+  .patient-card {
+    padding: 0.8rem;
+  }
+
+  .consultation-form,
+  .tab-content {
+    padding: 0.75rem;
+  }
+
+  .action-modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .action-modal {
+    max-height: 92vh;
+    border-radius: 20px 20px 0 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .consultation-header__actions {
+    grid-template-columns: 1fr;
+  }
+
+  .patient-avatar {
+    width: 52px;
+    height: 52px;
+  }
+
+  .patient-name-row h2 {
+    font-size: 0.92rem;
+  }
+
+  .consultation-tab {
+    padding-inline: 0.65rem;
+
+    span {
+      font-size: 0.68rem;
+    }
+  }
+
+  .action-history-card__title {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .note-editor {
+    padding: 0.6rem;
+  }
+}

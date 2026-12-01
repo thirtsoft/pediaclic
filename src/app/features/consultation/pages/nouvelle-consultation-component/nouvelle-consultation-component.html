@@ -1,0 +1,1095 @@
+<section class="consultation-page">
+  <div class="consultation-header">
+    <div class="consultation-header__identity">
+      <button type="button" class="back-button" (click)="cancelConsultation()" aria-label="Retour">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        <span>Retour</span>
+      </button>
+
+      <div class="page-title">
+        <div class="page-title__icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1"
+            />
+            <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" />
+            <circle cx="20" cy="10" r="2" />
+          </svg>
+        </div>
+
+        <div>
+          <h1>Consultation pédiatrique</h1>
+          <p>Renseignez les informations de la consultation et ajoutez les actions nécessaires</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="consultation-header__actions">
+      <button
+        type="button"
+        class="button button--secondary"
+        [disabled]="isSaving()"
+        (click)="saveDraft()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 3h12l2 2v16H5z" />
+          <path d="M8 3v6h8V3" />
+          <path d="M8 14h8v5H8z" />
+        </svg>
+
+        <span>
+          {{ isSaving() ? 'Enregistrement...' : 'Enregistrer brouillon' }}
+        </span>
+      </button>
+
+      @if (consultationStatus() === 'EN_COURS') {
+        <button type="button" class="button button--primary" (click)="terminateConsultation()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12l4 4L19 6" />
+          </svg>
+
+          <span>Terminer la consultation</span>
+        </button>
+      } @else {
+        <span class="status-badge status-badge--success"> Consultation terminée </span>
+      }
+    </div>
+  </div>
+
+  <article class="patient-card">
+    <div class="patient-card__identity">
+      <div class="patient-avatar">
+        <span>
+          {{ patient()?.prenom?.charAt(0) || '?' }}
+        </span>
+      </div>
+
+      <div class="patient-info">
+        <div class="patient-name-row">
+          <h2>{{ patient()?.prenom }} {{ patient()?.nom }}</h2>
+
+          @if (patient()?.sexe) {
+            <span class="gender-badge">
+              {{ patient()?.sexe === 'FEMININ' ? '♀' : '♂' }}
+            </span>
+          }
+        </div>
+
+        <div class="patient-meta">
+          <span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+
+            {{ getPatientAge(patient()?.dateNaissance) }}
+          </span>
+
+          <span class="meta-separator">•</span>
+
+          <span> Née le {{ patient()?.dateNaissance | date: 'dd/MM/yyyy' }} </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="patient-card__separator"></div>
+
+    <div class="patient-card__cabinet">
+      <div class="info-icon info-icon--orange">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M19 8v6M22 11h-6" />
+        </svg>
+      </div>
+
+      <div>
+        <strong>
+          {{ patient()?.parents?.length || 0 }}
+          responsable{{ (patient()?.parents?.length || 0) > 1 ? 's' : '' }}
+        </strong>
+
+        <span>
+          @if (patient()?.parents?.length) {
+            {{ patient()?.parents?.[0]?.parent?.prenom }}
+            {{ patient()?.parents?.[0]?.parent?.nom }}
+          } @else {
+            Aucun responsable renseigné
+          }
+        </span>
+      </div>
+    </div>
+
+    <div class="patient-card__separator"></div>
+
+    <div class="patient-card__last">
+      <div class="info-icon info-icon--teal">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <path d="M16 2v4M8 2v4M3 10h18" />
+          <path d="M8 14h3M8 17h5" />
+        </svg>
+      </div>
+
+      <div>
+        <strong>Suivi du patient</strong>
+        <span>
+          {{ patient()?.statutSuivi || '—' }}
+        </span>
+      </div>
+    </div>
+  </article>
+
+  <!-- ========================================================= -->
+  <!-- MAIN WORKSPACE -->
+  <!-- ========================================================= -->
+
+  <div class="consultation-workspace">
+    <!-- ======================================================= -->
+    <!-- LEFT / MAIN -->
+    <!-- ======================================================= -->
+
+    <div class="consultation-main">
+      <!-- TABS -->
+
+      <nav class="consultation-tabs" aria-label="Navigation de la consultation">
+        <button
+          type="button"
+          class="consultation-tab"
+          [class.is-active]="activeTab() === 'consultation'"
+          (click)="selectTab('consultation')"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
+
+          <span>Consultation</span>
+        </button>
+
+        <button
+          type="button"
+          class="consultation-tab"
+          [class.is-active]="activeTab() === 'actions'"
+          (click)="selectTab('actions')"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9z" />
+          </svg>
+
+          <span>
+            Actions médicales
+            @if (actionsCount > 0) {
+              <b>{{ actionsCount }}</b>
+            }
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="consultation-tab"
+          [class.is-active]="activeTab() === 'historique'"
+          (click)="selectTab('historique')"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+
+          <span>Historique</span>
+        </button>
+
+        <button
+          type="button"
+          class="consultation-tab"
+          [class.is-active]="activeTab() === 'notes'"
+          (click)="selectTab('notes')"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 4h16v16H4z" />
+            <path d="M8 8h8M8 12h8M8 16h5" />
+          </svg>
+
+          <span>
+            Notes
+            @if (notes().length > 0) {
+              <b>{{ notes().length }}</b>
+            }
+          </span>
+        </button>
+      </nav>
+
+      <!-- ===================================================== -->
+      <!-- CONSULTATION -->
+      <!-- ===================================================== -->
+
+      @if (activeTab() === 'consultation') {
+        <form class="consultation-form" [formGroup]="consultationForm">
+          <!-- MOTIF -->
+
+          <section class="medical-section">
+            <div class="section-heading">
+              <span class="section-number">1</span>
+
+              <div>
+                <h3>Motif de consultation</h3>
+                <span class="section-required"> Information obligatoire </span>
+              </div>
+            </div>
+
+            <div class="field-wrapper">
+              <input
+                type="text"
+                formControlName="motif"
+                maxlength="250"
+                placeholder="Ex. Toux persistante depuis 4 jours"
+                [class.is-invalid]="isFieldInvalid('motif')"
+              />
+
+              <span class="field-counter">
+                {{ consultationForm.controls.motif.value?.length || 0 }}/250
+              </span>
+            </div>
+
+            @if (isFieldInvalid('motif')) {
+              <span class="field-error"> Le motif de consultation est obligatoire. </span>
+            }
+          </section>
+
+          <!-- TYPE DE CONSULTATION -->
+
+          <section class="medical-section">
+            <div class="section-heading">
+              <span class="section-number">2</span>
+
+              <div>
+                <h3>Type de consultation</h3>
+                <span class="section-required"> Information obligatoire </span>
+              </div>
+            </div>
+
+            <div class="field-wrapper">
+              <select
+                formControlName="typeConsultation"
+                [class.is-invalid]="isFieldInvalid('typeConsultation')"
+              >
+                <option [ngValue]="null">Sélectionner le type de consultation</option>
+                <option value="PREMIERE_CONSULTATION">Première consultation</option>
+                <option value="SUIVI">Suivi</option>
+                <option value="URGENCE">Urgence</option>
+                <option value="PREVENTIVE">Préventive</option>
+                <option value="TELECONSULTATION">Téléconsultation</option>
+                <option value="AUTRE">Autre</option>
+              </select>
+            </div>
+
+            @if (isFieldInvalid('typeConsultation')) {
+              <span class="field-error">
+                Le type de consultation est obligatoire.
+              </span>
+            }
+          </section>
+
+          <!-- ANAMNESE -->
+
+          <section class="medical-section">
+            <div class="section-heading">
+              <span class="section-number">3</span>
+
+              <div>
+                <h3>Anamnèse</h3>
+              </div>
+            </div>
+
+            <div class="field-wrapper">
+              <textarea
+                formControlName="anamnese"
+                rows="4"
+                maxlength="2000"
+                placeholder="Décrire l'histoire de la maladie, les symptômes, leur évolution..."
+              ></textarea>
+
+              <span class="field-counter">
+                {{ consultationForm.controls.anamnese.value?.length || 0 }}/2000
+              </span>
+            </div>
+          </section>
+
+          <!-- EXAMEN CLINIQUE -->
+
+          <section class="medical-section">
+            <div class="section-heading">
+              <span class="section-number">4</span>
+
+              <div>
+                <h3>Examen clinique</h3>
+              </div>
+            </div>
+
+            <div class="field-wrapper">
+              <textarea
+                formControlName="examenClinique"
+                rows="4"
+                maxlength="2000"
+                placeholder="Décrire les observations de l'examen clinique..."
+              ></textarea>
+
+              <span class="field-counter">
+                {{ consultationForm.controls.examenClinique.value?.length || 0 }}/2000
+              </span>
+            </div>
+          </section>
+
+          <!-- CONSTANTES -->
+
+          <section class="medical-section">
+            <div class="section-heading">
+              <span class="section-number">5</span>
+
+              <div>
+                <h3>Constantes</h3>
+                <span class="section-hint"> Mesures observées pendant la consultation </span>
+              </div>
+            </div>
+
+            <div class="vitals-grid">
+              <label class="vital-field">
+                <span class="vital-label">
+                  <span class="vital-icon vital-icon--weight">⚖</span>
+                  Poids (kg)
+                </span>
+
+                <input type="number" step="0.01" formControlName="poidsKg" placeholder="16.2" />
+              </label>
+
+              <label class="vital-field">
+                <span class="vital-label">
+                  <span class="vital-icon vital-icon--height">↕</span>
+                  Taille (cm)
+                </span>
+
+                <input type="number" step="0.1" formControlName="tailleCm" placeholder="102" />
+              </label>
+
+              <label class="vital-field">
+                <span class="vital-label">
+                  <span class="vital-icon vital-icon--head">◯</span>
+                  Périmètre crânien (cm)
+                </span>
+
+                <input
+                  type="number"
+                  step="0.1"
+                  formControlName="perimetreCranienCm"
+                  placeholder="49.5"
+                />
+              </label>
+
+              <label class="vital-field">
+                <span class="vital-label">
+                  <span class="vital-icon vital-icon--temperature">♨</span>
+                  Température (°C)
+                </span>
+
+                <input
+                  type="number"
+                  step="0.1"
+                  formControlName="temperatureCelsius"
+                  placeholder="38.2"
+                />
+              </label>
+            </div>
+          </section>
+
+          <!-- DIAGNOSTIC + CONDUITE -->
+
+          <div class="medical-grid">
+            <section class="medical-section">
+              <div class="section-heading">
+                <span class="section-number">6</span>
+
+                <div>
+                  <h3>Diagnostic</h3>
+                </div>
+              </div>
+
+              <textarea
+                formControlName="diagnostic"
+                rows="4"
+                maxlength="2000"
+                placeholder="Diagnostic ou hypothèse diagnostique..."
+              ></textarea>
+            </section>
+
+            <section class="medical-section">
+              <div class="section-heading">
+                <span class="section-number">7</span>
+
+                <div>
+                  <h3>Conduite à tenir</h3>
+                </div>
+              </div>
+
+              <textarea
+                formControlName="conduiteATenir"
+                rows="4"
+                maxlength="2000"
+                placeholder="Traitement, surveillance, recommandations..."
+              ></textarea>
+            </section>
+          </div>
+        </form>
+      }
+
+      <!-- ===================================================== -->
+      <!-- ACTIONS MEDICALES -->
+      <!-- ===================================================== -->
+
+      @if (activeTab() === 'actions') {
+        <section class="tab-content">
+          <div class="tab-content__header">
+            <div>
+              <h2>Actions médicales</h2>
+              <p>Les actions déclenchées pendant cette consultation.</p>
+            </div>
+
+            <span class="count-pill">
+              {{ actionsCount }} action{{ actionsCount > 1 ? 's' : '' }}
+            </span>
+          </div>
+
+          @if (actions().length === 0) {
+            <div class="empty-state">
+              <div class="empty-state__icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M13 2L3 14h9l-1 8 10-12h-9z" />
+                </svg>
+              </div>
+
+              <h3>Aucune action médicale</h3>
+
+              <p>Aucune action secondaire n'a encore été enregistrée pour cette consultation.</p>
+
+              <button
+                type="button"
+                class="button button--primary"
+                (click)="openAction('prescription')"
+              >
+                Ajouter une action
+              </button>
+            </div>
+          } @else {
+            <div class="actions-list">
+              @for (action of actions(); track action.id) {
+                <article class="action-history-card">
+                  <div
+                    class="action-history-card__icon"
+                    [class.is-prescription]="action.type === 'prescription'"
+                    [class.is-vaccination]="action.type === 'vaccination'"
+                    [class.is-growth]="action.type === 'croissance'"
+                    [class.is-examen]="action.type === 'examen'"
+                    [class.is-appointment]="action.type === 'rendez-vous'"
+                    [class.is-orientation]="action.type === 'orientation'"
+                  >
+                    @switch (action.type) {
+                      @case ('prescription') {
+                        💊
+                      }
+
+                      @case ('vaccination') {
+                        💉
+                      }
+
+                      @case ('croissance') {
+                        📈
+                      }
+
+                      @case ('examen') {
+                        🧪
+                      }
+
+                      @case ('rendez-vous') {
+                        📅
+                      }
+
+                      @case ('orientation') {
+                        🧭
+                      }
+                    }
+                  </div>
+
+                  <div class="action-history-card__body">
+                    <div class="action-history-card__title">
+                      <h3>{{ action.title }}</h3>
+
+                      <span class="action-status">
+                        {{ action.status }}
+                      </span>
+                    </div>
+
+                    <p>{{ action.description }}</p>
+
+                    <span class="action-date">
+                      {{ action.date }}
+                    </span>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </section>
+      }
+
+      <!-- ===================================================== -->
+      <!-- HISTORIQUE -->
+      <!-- ===================================================== -->
+
+      @if (activeTab() === 'historique') {
+        <section class="tab-content">
+          <div class="tab-content__header">
+            <div>
+              <h2>Historique de la consultation</h2>
+              <p>Chronologie des événements réalisés pendant la consultation.</p>
+            </div>
+          </div>
+
+          <div class="timeline">
+            @for (item of history(); track $index) {
+              <div class="timeline-item">
+                <div class="timeline-item__time">
+                  {{ item.time }}
+                </div>
+
+                <div class="timeline-item__line">
+                  <span class="timeline-dot"></span>
+                </div>
+
+                <div class="timeline-item__content">
+                  <h3>{{ item.title }}</h3>
+
+                  <p>{{ item.description }}</p>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- ===================================================== -->
+      <!-- NOTES -->
+      <!-- ===================================================== -->
+
+      @if (activeTab() === 'notes') {
+        <section class="tab-content">
+          <div class="tab-content__header">
+            <div>
+              <h2>Notes</h2>
+              <p>Informations complémentaires et observations libres.</p>
+            </div>
+
+            <span class="count-pill">
+              {{ notes().length }}
+              note{{ notes().length > 1 ? 's' : '' }}
+            </span>
+          </div>
+
+          <form class="note-editor" [formGroup]="noteForm" (ngSubmit)="addNote()">
+            <div class="note-editor__icon">📝</div>
+
+            <div class="note-editor__field">
+              <textarea
+                formControlName="content"
+                rows="4"
+                maxlength="1000"
+                placeholder="Ajouter une note complémentaire..."
+              ></textarea>
+
+              <div class="note-editor__footer">
+                <span> {{ noteForm.controls.content.value?.length || 0 }}/1000 </span>
+
+                <button
+                  type="submit"
+                  class="button button--primary button--small"
+                  [disabled]="!noteForm.controls.content.value?.trim()"
+                >
+                  Ajouter la note
+                </button>
+              </div>
+            </div>
+          </form>
+
+          @if (notes().length === 0) {
+            <div class="empty-state empty-state--small">
+              <div class="empty-state__icon">📝</div>
+
+              <h3>Aucune note</h3>
+
+              <p>Les notes complémentaires de cette consultation apparaîtront ici.</p>
+            </div>
+          } @else {
+            <div class="notes-list">
+              @for (note of notes(); track note.id) {
+                <article class="note-card">
+                  <div class="note-card__header">
+                    <div>
+                      <strong>{{ note.author }}</strong>
+                      <span>{{ note.date }}</span>
+                    </div>
+
+                    <button
+                      type="button"
+                      class="icon-button icon-button--danger"
+                      title="Supprimer la note"
+                      (click)="removeNote(note.id)"
+                    >
+                      ×
+                    </button>
+                  </div>
+
+                  <p>{{ note.content }}</p>
+                </article>
+              }
+            </div>
+          }
+        </section>
+      }
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- RIGHT SIDEBAR -->
+    <!-- ======================================================= -->
+
+    <aside class="consultation-side">
+      <!-- ACTIONS POSSIBLES -->
+
+      <section class="side-card">
+        <div class="side-card__header">
+          <div class="side-card__title-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1"
+              />
+              <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" />
+              <circle cx="20" cy="10" r="2" />
+            </svg>
+          </div>
+
+          <h2>Actions possibles</h2>
+        </div>
+
+        <div class="action-grid">
+          <button
+            type="button"
+            class="action-tile action-tile--blue"
+            (click)="openAction('prescription')"
+          >
+            <span class="action-tile__icon">💊</span>
+            <strong>Prescription</strong>
+            <small>Ajouter</small>
+          </button>
+
+          <button
+            type="button"
+            class="action-tile action-tile--teal"
+            (click)="openAction('vaccination')"
+          >
+            <span class="action-tile__icon">💉</span>
+            <strong>Vaccination</strong>
+            <small>Enregistrer</small>
+          </button>
+
+          <button type="button" class="action-tile action-tile--sky" (click)="openAction('examen')">
+            <span class="action-tile__icon">🧪</span>
+            <strong>Examen</strong>
+            <small>Demander</small>
+          </button>
+
+          <button
+            type="button"
+            class="action-tile action-tile--green"
+            (click)="openAction('croissance')"
+          >
+            <span class="action-tile__icon">📈</span>
+            <strong>Croissance</strong>
+            <small>Enregistrer</small>
+          </button>
+
+          <button
+            type="button"
+            class="action-tile action-tile--orange"
+            (click)="openAction('rendez-vous')"
+          >
+            <span class="action-tile__icon">📅</span>
+            <strong>Rendez-vous</strong>
+            <small>Programmer</small>
+          </button>
+
+          <button
+            type="button"
+            class="action-tile action-tile--yellow"
+            (click)="openAction('orientation')"
+          >
+            <span class="action-tile__icon">🧭</span>
+            <strong>Orientation</strong>
+            <small>Orienter</small>
+          </button>
+        </div>
+      </section>
+
+      <!-- RECAPITULATIF -->
+
+      <section class="side-card summary-card">
+        <div class="side-card__header">
+          <div class="side-card__title-icon side-card__title-icon--success">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12l4 4L19 6" />
+            </svg>
+          </div>
+
+          <h2>Récapitulatif</h2>
+        </div>
+
+        <div class="summary-list">
+          <div class="summary-row">
+            <span>Consultation</span>
+
+            <strong>
+              @switch (consultationForm.controls.typeConsultation.value) {
+                @case ('PREMIERE_CONSULTATION') {
+                  Première consultation
+                }
+
+                @case ('SUIVI') {
+                  Suivi
+                }
+
+                @case ('URGENCE') {
+                  Urgence
+                }
+
+                @case ('PREVENTIVE') {
+                  Préventive
+                }
+
+                @case ('TELECONSULTATION') {
+                  Téléconsultation
+                }
+
+                @case ('AUTRE') {
+                  Autre
+                }
+
+                @default {
+                  —
+                }
+              }
+            </strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Statut</span>
+
+            @if (consultationStatus() === 'EN_COURS') {
+              <span class="summary-status"> En cours </span>
+            } @else {
+              <span class="summary-status summary-status--done"> Terminée </span>
+            }
+          </div>
+
+          <div class="summary-row">
+            <span>Actions médicales</span>
+            <strong>{{ actionsCount }}</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Notes</span>
+            <strong>{{ notes().length }}</strong>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- ACTION MODAL -->
+  <!-- ========================================================= -->
+
+  @if (selectedAction(); as action) {
+    <div class="action-modal-backdrop" (click)="closeAction()">
+      <section
+        class="action-modal"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="getActionTitle(action)"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="action-modal__header">
+          <div class="action-modal__title">
+            <div class="action-modal__icon">
+              @switch (action) {
+                @case ('prescription') {
+                  💊
+                }
+
+                @case ('vaccination') {
+                  💉
+                }
+
+                @case ('croissance') {
+                  📈
+                }
+
+                @case ('examen') {
+                  🧪
+                }
+
+                @case ('rendez-vous') {
+                  📅
+                }
+
+                @case ('orientation') {
+                  🧭
+                }
+              }
+            </div>
+
+            <div>
+              <h2>{{ getActionTitle(action) }}</h2>
+              <p>{{ getActionDescription(action) }}</p>
+            </div>
+          </div>
+
+          <button type="button" class="modal-close" aria-label="Fermer" (click)="closeAction()">
+            ×
+          </button>
+        </div>
+
+        <!-- PRESCRIPTION -->
+
+        @if (action === 'prescription') {
+          <div class="action-modal__body">
+            <div class="modal-section">
+              <div class="modal-section__heading">
+                <span>💊</span>
+                <strong>Médicaments</strong>
+              </div>
+
+              <div class="demo-medication">
+                <div class="demo-medication__field">
+                  <label>Médicament</label>
+                  <input type="text" value="Paracétamol 250 mg" />
+                </div>
+
+                <div class="demo-medication__field">
+                  <label>Posologie</label>
+                  <select>
+                    <option>1 comprimé × 3/jour</option>
+                    <option>1 comprimé × 2/jour</option>
+                  </select>
+                </div>
+
+                <div class="demo-medication__field">
+                  <label>Durée</label>
+                  <select>
+                    <option>3 jours</option>
+                    <option>5 jours</option>
+                    <option>7 jours</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="button" class="modal-add-button">+ Ajouter un médicament</button>
+            </div>
+
+            <div class="modal-section">
+              <div class="modal-section__heading">
+                <span>💡</span>
+                <strong>Conseils associés</strong>
+                <small>(optionnel)</small>
+              </div>
+
+              <textarea rows="4" placeholder="Ajouter des conseils pour les parents..."></textarea>
+            </div>
+          </div>
+        }
+
+        <!-- VACCINATION -->
+
+        @if (action === 'vaccination') {
+          <div class="action-modal__body">
+            <div class="modal-form-grid">
+              <label>
+                <span>Vaccin</span>
+
+                <select>
+                  <option value="">Sélectionner un vaccin</option>
+                  <option>ROR</option>
+                  <option>BCG</option>
+                  <option>DTC</option>
+                  <option>Polio</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Date</span>
+
+                <input type="date" value="2026-11-30" />
+              </label>
+            </div>
+
+            <div class="modal-info">
+              💡 Le détail du calendrier vaccinal sera intégré avec le module Vaccination.
+            </div>
+          </div>
+        }
+
+        <!-- CROISSANCE -->
+
+        @if (action === 'croissance') {
+          <div class="action-modal__body">
+            <div class="modal-form-grid modal-form-grid--three">
+              <label>
+                <span>Poids (kg)</span>
+                <input type="number" step="0.01" placeholder="16.2" />
+              </label>
+
+              <label>
+                <span>Taille (cm)</span>
+                <input type="number" step="0.1" placeholder="102" />
+              </label>
+
+              <label>
+                <span>Périmètre crânien (cm)</span>
+                <input type="number" step="0.1" placeholder="49.5" />
+              </label>
+            </div>
+
+            <div class="modal-info">
+              📈 Cette mesure sera ensuite disponible dans le suivi longitudinal de croissance de
+              l'enfant.
+            </div>
+          </div>
+        }
+
+        <!-- EXAMEN -->
+
+        @if (action === 'examen') {
+          <div class="action-modal__body">
+            <div class="modal-form-grid">
+              <label>
+                <span>Type d'examen</span>
+
+                <select>
+                  <option value="">Sélectionner</option>
+                  <option>Biologie</option>
+                  <option>Imagerie</option>
+                  <option>Exploration fonctionnelle</option>
+                  <option>Autre</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Priorité</span>
+
+                <select>
+                  <option>Normale</option>
+                  <option>Urgente</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="modal-full-field">
+              <span>Examen demandé</span>
+
+              <textarea rows="4" placeholder="Préciser l'examen et les indications..."></textarea>
+            </label>
+          </div>
+        }
+
+        <!-- RENDEZ-VOUS -->
+
+        @if (action === 'rendez-vous') {
+          <div class="action-modal__body">
+            <div class="modal-form-grid">
+              <label>
+                <span>Date</span>
+
+                <input type="date" value="2026-12-14" />
+              </label>
+
+              <label>
+                <span>Heure</span>
+
+                <input type="time" value="10:00" />
+              </label>
+            </div>
+
+            <label class="modal-full-field">
+              <span>Motif du suivi</span>
+
+              <input type="text" placeholder="Ex. Contrôle après traitement" />
+            </label>
+          </div>
+        }
+
+        <!-- ORIENTATION -->
+
+        @if (action === 'orientation') {
+          <div class="action-modal__body">
+            <div class="modal-form-grid">
+              <label>
+                <span>Spécialité / service</span>
+
+                <select>
+                  <option value="">Sélectionner</option>
+                  <option>Pédiatrie spécialisée</option>
+                  <option>ORL</option>
+                  <option>Ophtalmologie</option>
+                  <option>Cardiologie</option>
+                  <option>Autre</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="modal-full-field">
+              <span>Motif de l'orientation</span>
+
+              <textarea rows="4" placeholder="Préciser le contexte et la demande..."></textarea>
+            </label>
+          </div>
+        }
+
+        <div class="action-modal__footer">
+          <button type="button" class="button button--secondary" (click)="closeAction()">
+            Annuler
+          </button>
+
+          <button type="button" class="button button--primary" (click)="addDemoAction(action)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12l4 4L19 6" />
+            </svg>
+
+            Enregistrer
+          </button>
+        </div>
+      </section>
+    </div>
+  }
+
+  @if (successMessage(); as message) {
+    <div class="success-toast" role="status" aria-live="polite">
+      <div class="success-toast__icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12l4 4L19 6" />
+        </svg>
+      </div>
+
+      <div class="success-toast__content">
+        <strong>Succès</strong>
+        <span>{{ message }}</span>
+      </div>
+    </div>
+  }
+</section>

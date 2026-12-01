@@ -1,0 +1,368 @@
+<section class="consultation-page" [formGroup]="form">
+  <!-- En-tête de page -->
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Nouvelle consultation</h1>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn btn-ghost" (click)="retourListe()">
+        ← Retour aux consultations
+      </button>
+    </div>
+  </header>
+
+  <!-- Bandeau patient -->
+  <section class="card patient-banner">
+    <div class="patient-banner__main">
+      <div class="patient-avatar">
+        {{ patientActif().prenom.charAt(0) }}{{ patientActif().nom.charAt(0) }}
+      </div>
+
+      <div class="patient-meta">
+        <div class="patient-selector-row">
+          <label for="patientSelect" class="sr-only">Patient</label>
+          <select id="patientSelect" formControlName="patientUuid" class="patient-select">
+            @for (pat of patientsMock(); track pat.uuid) {
+              <option [value]="pat.uuid">
+                {{ pat.prenom }} {{ pat.nom }} • {{ pat.ageLibelle }} • Poids:
+                {{ pat.dernierPoidsKg }} kg
+              </option>
+            }
+          </select>
+
+          @if (patientActif().allergies) {
+            <span class="badge badge--alert"> ⚠️ Allergie : {{ patientActif().allergies }} </span>
+          }
+
+          <button type="button" class="btn btn-soft btn-sm" (click)="toggleLastVisit()">
+            ↺ {{ showLastVisit() ? 'Masquer dernière visite' : 'Voir dernière visite' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <span class="badge badge--status" [class.is-done]="statutActuel() === 'TERMINEE'">
+      {{ statutActuel() === 'TERMINEE' ? 'TERMINÉE' : 'EN COURS' }}
+    </span>
+
+    @if (showLastVisit()) {
+      <div class="last-visit-box">
+        <strong>Dernière visite :</strong> {{ patientActif().derniereVisiteResume }}
+        <span class="last-visit-parent">
+          — Parent : {{ patientActif().nomTuteur }} ({{ patientActif().telephoneTuteur }})
+        </span>
+      </div>
+    }
+  </section>
+
+  @if (feedbackMessage(); as msg) {
+    <div class="feedback-banner" role="status">
+      <span>{{ msg }}</span>
+      <button
+        type="button"
+        class="feedback-close"
+        (click)="feedbackMessage.set(null)"
+        aria-label="Fermer"
+      >
+        ×
+      </button>
+    </div>
+  }
+
+  <!-- Workspace 2 colonnes (gauche : contexte + constantes + SOAP | droite : ordonnance + suivi) -->
+  <div class="workspace-grid">
+    <!-- COLONNE GAUCHE -->
+    <div class="col-stack">
+      <!-- Carte Contexte & Constantes du jour -->
+      <section class="card form-card">
+        <h2 class="card-title">
+          <span class="card-icon">📋</span>
+          Contexte &amp; Constantes du jour
+        </h2>
+
+        <div class="context-row">
+          <div class="field field--grow">
+            <label for="typeConsultation" class="sr-only">Type de consultation</label>
+            <select id="typeConsultation" formControlName="typeConsultation" class="input">
+              @for (type of typesConsultation; track type.value) {
+                <option [value]="type.value">{{ type.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field field--date">
+            <label for="dateConsultation" class="sr-only">Date de consultation</label>
+            <input
+              id="dateConsultation"
+              type="date"
+              formControlName="dateConsultation"
+              class="input"
+            />
+          </div>
+        </div>
+
+        <div class="vitals-strip">
+          <div class="vital-cell">
+            <label for="poidsKg">Poids</label>
+            <div class="unit-box">
+              <input
+                id="poidsKg"
+                type="number"
+                step="0.1"
+                min="0.5"
+                max="120"
+                formControlName="poidsKg"
+                class="input input--compact"
+              />
+              <span class="unit-label">kg</span>
+            </div>
+          </div>
+
+          <div class="vital-cell">
+            <label for="tailleCm">Taille</label>
+            <div class="unit-box">
+              <input
+                id="tailleCm"
+                type="number"
+                step="0.5"
+                min="30"
+                max="200"
+                formControlName="tailleCm"
+                class="input input--compact"
+              />
+              <span class="unit-label">cm</span>
+            </div>
+          </div>
+
+          <div class="vital-cell">
+            <label for="perimetreCranienCm">PC <small>(Périmètre crânien)</small></label>
+            <div class="unit-box">
+              <input
+                id="perimetreCranienCm"
+                type="number"
+                step="0.1"
+                min="20"
+                max="70"
+                formControlName="perimetreCranienCm"
+                class="input input--compact"
+              />
+              <span class="unit-label">cm</span>
+            </div>
+          </div>
+
+          <div class="vital-cell">
+            <label for="temperatureCelsius">Temp.</label>
+            <div class="unit-box">
+              <input
+                id="temperatureCelsius"
+                type="number"
+                step="0.1"
+                min="34"
+                max="43"
+                formControlName="temperatureCelsius"
+                class="input input--compact"
+              />
+              <span class="unit-label">°C</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Carte Notes cliniques (SOAP) -->
+      <section class="card form-card">
+        <h2 class="card-title">
+          <span class="card-icon">📝</span>
+          Notes cliniques (SOAP)
+        </h2>
+
+        <div class="soap-list">
+          <div class="soap-row">
+            <label for="motif" class="soap-label">Motif de consultation</label>
+            <div class="soap-control">
+              <input
+                id="motif"
+                type="text"
+                formControlName="motif"
+                placeholder="Motif de la consultation..."
+                class="input"
+              />
+              @if (form.controls.motif.touched && form.controls.motif.invalid) {
+                <small class="field-error">Le motif est obligatoire.</small>
+              }
+            </div>
+          </div>
+
+          <div class="soap-row">
+            <label for="anamnese" class="soap-label">Anamnèse</label>
+            <div class="soap-control">
+              <input
+                id="anamnese"
+                type="text"
+                formControlName="anamnese"
+                placeholder="Histoire rapportée par les parents..."
+                class="input"
+              />
+            </div>
+          </div>
+
+          <div class="soap-row">
+            <label for="examenClinique" class="soap-label">Examen clinique</label>
+            <div class="soap-control">
+              <input
+                id="examenClinique"
+                type="text"
+                formControlName="examenClinique"
+                placeholder="Observations physiques..."
+                class="input"
+              />
+            </div>
+          </div>
+
+          <div class="soap-row">
+            <label for="diagnostic" class="soap-label">Diagnostic</label>
+            <div class="soap-control">
+              <input
+                id="diagnostic"
+                type="text"
+                formControlName="diagnostic"
+                placeholder="Diagnostic retenu..."
+                class="input"
+              />
+            </div>
+          </div>
+
+          <div class="soap-row">
+            <label for="conduiteATenir" class="soap-label">Conduite à tenir</label>
+            <div class="soap-control">
+              <input
+                id="conduiteATenir"
+                type="text"
+                formControlName="conduiteATenir"
+                placeholder="Recommandations et consignes..."
+                class="input"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- COLONNE DROITE -->
+    <div class="col-stack">
+      <!-- Carte Ordonnance & Posologie -->
+      <section class="card form-card" formArrayName="lignesOrdonnance">
+        <h2 class="card-title">
+          <span class="card-icon">💊</span>
+          Ordonnance &amp; Posologie
+        </h2>
+
+        <div class="med-list">
+          @for (ligne of lignesOrdonnance.controls; track $index; let i = $index) {
+            <div class="med-row" [formGroupName]="i">
+              <span class="med-index">{{ i + 1 }}.</span>
+
+              <input
+                type="text"
+                formControlName="medicament"
+                placeholder="Médicament"
+                class="input input--sm med-name"
+                aria-label="Médicament"
+              />
+
+              <span class="med-dash">—</span>
+
+              <input
+                type="text"
+                formControlName="posologie"
+                placeholder="Posologie"
+                class="input input--sm med-dose"
+                aria-label="Posologie"
+              />
+
+              <input
+                type="text"
+                formControlName="frequence"
+                placeholder="Fréquence"
+                class="input input--sm med-freq"
+                aria-label="Fréquence"
+              />
+
+              <input
+                type="text"
+                formControlName="duree"
+                placeholder="Durée"
+                class="input input--sm med-dur"
+                aria-label="Durée"
+              />
+
+              <button
+                type="button"
+                class="icon-delete"
+                (click)="supprimerMedicament(i)"
+                aria-label="Supprimer cette ligne"
+                title="Supprimer"
+              >
+                🗑
+              </button>
+            </div>
+          }
+        </div>
+
+        <button type="button" class="btn-add-med" (click)="ajouterMedicament()">
+          + Ajouter un médicament
+        </button>
+      </section>
+
+      <!-- Carte Suivi & Prochain rendez-vous -->
+      <section class="card form-card">
+        <h2 class="card-title">
+          <span class="card-icon">📅</span>
+          Suivi &amp; Prochain rendez-vous
+        </h2>
+
+        <div class="follow-summary">
+          <span class="follow-label">Prochain rendez-vous</span>
+          <span class="follow-pill">{{ form.controls.prochainRdvLabel.value }}</span>
+          <input
+            type="date"
+            formControlName="prochainRdvDate"
+            class="input input--sm follow-date"
+            aria-label="Date du prochain rendez-vous"
+          />
+        </div>
+
+        <div class="quick-pills">
+          <button type="button" class="pill-btn" (click)="appliquerDelaiRdv(1, 'Dans 1 jours')">
+            +1 jours
+          </button>
+          <button type="button" class="pill-btn" (click)="appliquerDelaiRdv(2, 'Dans 2 jours')">
+            +2 jours
+          </button>
+          <button type="button" class="pill-btn" (click)="appliquerDelaiRdv(3, 'Dans 3 jours')">
+            +3 jours
+          </button>
+          <button type="button" class="pill-btn" (click)="appliquerDelaiRdv(5, 'Dans 5 jours')">
+            +5 jours
+          </button>
+          <button type="button" class="pill-btn" (click)="appliquerDelaiRdv(7, 'Dans 7 jours')">
+            +7 jours
+          </button>
+          <button type="button" class="pill-btn" (click)="appliquerDelaiRdv(30, 'Dans 1 mois')">
+            +1 mois
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Barre d'actions inférieure -->
+  <footer class="form-footer">
+    <button type="button" class="btn btn-secondary" (click)="enregistrerBrouillon()">
+      Enregistrer le brouillon
+    </button>
+    <button type="button" class="btn btn-primary" (click)="cloturerConsultation()">
+      Clôturer &amp; Générer ordonnance
+    </button>
+  </footer>
+</section>

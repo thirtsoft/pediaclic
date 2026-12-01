@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { AuthComponent } from './auth-component';
-import { ForgotPasswordPageComponent } from './pages/forgot-password-page.component/forgot-password-page.component';
 
 
 export const AUTH_ROUTES: Routes = [

@@ -78,7 +78,7 @@ export class MedecinDashboardComponent {
     /*     { id: 'cabinet-dashboard', label: 'Tableau de bord2', icon: 'dashboard' }, */
     { id: 'patient', label: 'Patients', icon: 'patients' },
     { id: 'appointments', label: 'Rendez-vous', icon: 'appointments' },
-    { id: 'consultations', label: 'Consultations', icon: 'consultations' },
+    { id: 'consultation', label: 'Consultations', icon: 'consultations' },
     { id: 'prescriptions', label: 'Ordonnances', icon: 'prescriptions' },
     { id: 'vaccinations', label: 'Vaccinations', icon: 'vaccinations' },
     { id: 'growth', label: 'Suivi croissance', icon: 'growth' },

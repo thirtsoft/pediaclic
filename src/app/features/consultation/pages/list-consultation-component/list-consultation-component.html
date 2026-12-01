@@ -1,0 +1,556 @@
+<div class="consultation-page">
+
+  <!-- ================================================================
+       EN-TÊTE
+       ================================================================ -->
+
+  <div class="page-header">
+
+    <div class="page-header__texts">
+
+      <div class="page-title-row">
+
+        <div class="page-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1" />
+            <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" />
+            <circle cx="20" cy="10" r="2" />
+          </svg>
+        </div>
+
+        <div>
+          <h1>Consultations</h1>
+
+          <p>
+            Retrouvez et consultez l'historique des consultations médicales.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+
+    <button
+      type="button"
+      class="btn-primary"
+      (click)="nouvelleConsultation()"
+    >
+      <span class="btn-primary__icon">+</span>
+      Nouvelle consultation
+    </button>
+
+  </div>
+
+
+  <!-- ================================================================
+       FILTRES
+       ================================================================ -->
+
+  <section class="filter-card">
+
+    <div class="filter-card__header">
+
+      <div>
+        <h2>Rechercher une consultation</h2>
+
+        <p>
+          Filtrez les consultations selon le type, le statut ou la période.
+        </p>
+      </div>
+
+      @if (
+        typeConsultation()
+        || statutConsultation()
+        || mois()
+        || annee()
+      ) {
+        <button
+          type="button"
+          class="reset-button"
+          (click)="reinitialiserFiltres()"
+        >
+          Réinitialiser
+        </button>
+      }
+
+    </div>
+
+
+    <div class="filters">
+
+      <!-- Type -->
+
+      <div class="field">
+
+        <label for="typeConsultation">
+          Type de consultation
+        </label>
+
+        <select
+          id="typeConsultation"
+          [value]="typeConsultation() ?? ''"
+          (change)="typeConsultation.set(
+            $any($event.target).value || null
+          )"
+        >
+          <option value="">
+            Tous les types
+          </option>
+
+          @for (type of typesConsultation; track type) {
+            <option [value]="type">
+              {{ afficherType(type) }}
+            </option>
+          }
+        </select>
+
+      </div>
+
+
+      <!-- Statut -->
+
+      <div class="field">
+
+        <label for="statutConsultation">
+          Statut
+        </label>
+
+        <select
+          id="statutConsultation"
+          [value]="statutConsultation() ?? ''"
+          (change)="statutConsultation.set(
+            $any($event.target).value || null
+          )"
+        >
+          <option value="">
+            Tous les statuts
+          </option>
+
+          @for (statut of statutsConsultation; track statut) {
+            <option [value]="statut">
+              {{ afficherStatut(statut) }}
+            </option>
+          }
+        </select>
+
+      </div>
+
+
+      <!-- Mois -->
+
+      <div class="field">
+
+        <label for="mois">
+          Mois
+        </label>
+
+        <select
+          id="mois"
+          [value]="mois() ?? ''"
+          (change)="mois.set(
+            $any($event.target).value
+              ? +$any($event.target).value
+              : null
+          )"
+        >
+          <option value="">
+            Tous les mois
+          </option>
+
+          @for (item of moisListe; track item.value) {
+            <option [value]="item.value">
+              {{ item.label }}
+            </option>
+          }
+        </select>
+
+      </div>
+
+
+      <!-- Année -->
+
+      <div class="field">
+
+        <label for="annee">
+          Année
+        </label>
+
+        <select
+          id="annee"
+          [value]="annee() ?? ''"
+          (change)="annee.set(
+            $any($event.target).value
+              ? +$any($event.target).value
+              : null
+          )"
+        >
+          <option value="">
+            Toutes les années
+          </option>
+
+          @for (anneeItem of annees; track anneeItem) {
+            <option [value]="anneeItem">
+              {{ anneeItem }}
+            </option>
+          }
+        </select>
+
+      </div>
+
+
+      <!-- Recherche -->
+
+      <button
+        type="button"
+        class="btn-search"
+        (click)="appliquerFiltres()"
+        [disabled]="loading()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-4-4" />
+        </svg>
+
+        Rechercher
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- ================================================================
+       LISTE
+       ================================================================ -->
+
+  <section class="list-card">
+
+    <div class="list-card__header">
+
+      <div>
+
+        <h2>Mes consultations</h2>
+
+        @if (totalElements() > 0) {
+          <p>
+            {{ totalElements() }}
+            {{ totalElements() > 1 ? 'consultations' : 'consultation' }}
+          </p>
+        }
+
+      </div>
+
+    </div>
+
+
+    <!-- Chargement -->
+
+    @if (loading()) {
+
+      <div class="loading-state">
+
+        <div class="spinner"></div>
+
+        <span>
+          Chargement des consultations...
+        </span>
+
+      </div>
+
+    }
+
+
+    <!-- Liste -->
+
+    @if (!loading() && consultations().length > 0) {
+
+      <div class="table-wrapper">
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>Date</th>
+
+              <th>Type</th>
+
+              <th>Motif</th>
+
+              <th>Statut</th>
+
+              <th class="actions-column">
+                Action
+              </th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (
+              consultation of consultations();
+              track consultation.uuid
+            ) {
+
+              <tr
+                class="consultation-row"
+                (click)="consulter(consultation)"
+              >
+
+                <td>
+
+                  <div class="date-cell">
+
+                    <div class="date-icon">
+
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect
+                          x="3"
+                          y="4"
+                          width="18"
+                          height="18"
+                          rx="2"
+                        />
+                        <line
+                          x1="16"
+                          y1="2"
+                          x2="16"
+                          y2="6"
+                        />
+                        <line
+                          x1="8"
+                          y1="2"
+                          x2="8"
+                          y2="6"
+                        />
+                        <line
+                          x1="3"
+                          y1="10"
+                          x2="21"
+                          y2="10"
+                        />
+                      </svg>
+
+                    </div>
+
+                    <span>
+                      {{ afficherDate(consultation.dateConsultation) }}
+                    </span>
+
+                  </div>
+
+                </td>
+
+
+                <td>
+
+                  <span class="type-badge">
+                    {{ afficherType(consultation.typeConsultation) }}
+                  </span>
+
+                </td>
+
+
+                <td>
+
+                  <div class="motif-cell">
+
+                    <span class="motif">
+                      {{ consultation.motif }}
+                    </span>
+
+                  </div>
+
+                </td>
+
+
+                <td>
+
+                  <span
+                    class="status"
+                    [class]="classeStatut(consultation.statutConsultation)"
+                  >
+                    <span class="status__dot"></span>
+
+                    {{ afficherStatut(consultation.statutConsultation) }}
+                  </span>
+
+                </td>
+
+
+                <td class="actions-column">
+
+                  <button
+                    type="button"
+                    class="view-button"
+                    title="Consulter la consultation"
+                    (click)="$event.stopPropagation(); consulter(consultation)"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+
+                    Voir
+                  </button>
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <!-- Pagination -->
+
+      <div class="pagination">
+
+        <div class="pagination__info">
+
+          Affichage de
+          <strong>{{ premiereLigne() }}</strong>
+          à
+          <strong>{{ derniereLigne() }}</strong>
+          sur
+          <strong>{{ totalElements() }}</strong>
+
+        </div>
+
+
+        <div class="pagination__controls">
+
+          <select
+            [value]="size()"
+            (change)="changerTaillePage($any($event.target).value)"
+            aria-label="Nombre de consultations par page"
+          >
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+
+
+          <button
+            type="button"
+            class="pagination-button"
+            [disabled]="page() === 0"
+            (click)="pagePrecedente()"
+            aria-label="Page précédente"
+          >
+            ←
+          </button>
+
+
+          <span class="page-number">
+            Page {{ page() + 1 }}
+            sur
+            {{ totalPages() }}
+          </span>
+
+
+          <button
+            type="button"
+            class="pagination-button"
+            [disabled]="page() >= totalPages() - 1"
+            (click)="pageSuivante()"
+            aria-label="Page suivante"
+          >
+            →
+          </button>
+
+        </div>
+
+      </div>
+
+    }
+
+
+    <!-- Aucun résultat -->
+
+    @if (!loading() && consultations().length === 0) {
+
+      <div class="empty-state">
+
+        <div class="empty-state__icon">
+
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1" />
+            <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" />
+            <circle cx="20" cy="10" r="2" />
+          </svg>
+
+        </div>
+
+        <h3>
+          Aucune consultation trouvée
+        </h3>
+
+        <p>
+          Aucune consultation ne correspond aux critères sélectionnés.
+        </p>
+
+        <button
+          type="button"
+          class="empty-state__button"
+          (click)="nouvelleConsultation()"
+        >
+          <span>+</span>
+          Nouvelle consultation
+        </button>
+
+      </div>
+
+    }
+
+  </section>
+
+</div>
