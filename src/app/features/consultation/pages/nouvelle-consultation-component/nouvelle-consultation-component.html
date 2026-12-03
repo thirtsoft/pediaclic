@@ -89,7 +89,10 @@
 
           <span class="meta-separator">•</span>
 
-          <span> Née le {{ patient()?.dateNaissance | date: 'dd/MM/yyyy' }} </span>
+          <span>
+            Né{{ patient()?.sexe === 'FEMININ' ? 'e' : '' }} le
+            {{ patient()?.dateNaissance | date: 'dd/MM/yyyy' }}
+          </span>
         </div>
       </div>
     </div>
@@ -135,6 +138,7 @@
 
       <div>
         <strong>Suivi du patient</strong>
+
         <span>
           {{ patient()?.statutSuivi || '—' }}
         </span>
@@ -142,15 +146,7 @@
     </div>
   </article>
 
-  <!-- ========================================================= -->
-  <!-- MAIN WORKSPACE -->
-  <!-- ========================================================= -->
-
   <div class="consultation-workspace">
-    <!-- ======================================================= -->
-    <!-- LEFT / MAIN -->
-    <!-- ======================================================= -->
-
     <div class="consultation-main">
       <!-- TABS -->
 
@@ -181,8 +177,29 @@
 
           <span>
             Actions médicales
+
             @if (actionsCount > 0) {
               <b>{{ actionsCount }}</b>
+            }
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="consultation-tab"
+          [class.is-active]="activeTab() === 'prescription'"
+          (click)="selectTab('prescription')"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 3h12v18H6z" />
+            <path d="M9 7h6M9 11h6M9 15h4" />
+          </svg>
+
+          <span>
+            Prescription
+
+            @if (prescription()) {
+              <b>1</b>
             }
           </span>
         </button>
@@ -214,6 +231,7 @@
 
           <span>
             Notes
+
             @if (notes().length > 0) {
               <b>{{ notes().length }}</b>
             }
@@ -221,21 +239,17 @@
         </button>
       </nav>
 
-      <!-- ===================================================== -->
       <!-- CONSULTATION -->
-      <!-- ===================================================== -->
 
       @if (activeTab() === 'consultation') {
         <form class="consultation-form" [formGroup]="consultationForm">
-          <!-- MOTIF -->
-
           <section class="medical-section">
             <div class="section-heading">
               <span class="section-number">1</span>
 
               <div>
                 <h3>Motif de consultation</h3>
-                <span class="section-required"> Information obligatoire </span>
+                <span class="section-required">Information obligatoire</span>
               </div>
             </div>
 
@@ -258,15 +272,13 @@
             }
           </section>
 
-          <!-- TYPE DE CONSULTATION -->
-
           <section class="medical-section">
             <div class="section-heading">
               <span class="section-number">2</span>
 
               <div>
                 <h3>Type de consultation</h3>
-                <span class="section-required"> Information obligatoire </span>
+                <span class="section-required">Information obligatoire</span>
               </div>
             </div>
 
@@ -276,6 +288,7 @@
                 [class.is-invalid]="isFieldInvalid('typeConsultation')"
               >
                 <option [ngValue]="null">Sélectionner le type de consultation</option>
+
                 <option value="PREMIERE_CONSULTATION">Première consultation</option>
                 <option value="SUIVI">Suivi</option>
                 <option value="URGENCE">Urgence</option>
@@ -286,13 +299,9 @@
             </div>
 
             @if (isFieldInvalid('typeConsultation')) {
-              <span class="field-error">
-                Le type de consultation est obligatoire.
-              </span>
+              <span class="field-error"> Le type de consultation est obligatoire. </span>
             }
           </section>
-
-          <!-- ANAMNESE -->
 
           <section class="medical-section">
             <div class="section-heading">
@@ -317,8 +326,6 @@
             </div>
           </section>
 
-          <!-- EXAMEN CLINIQUE -->
-
           <section class="medical-section">
             <div class="section-heading">
               <span class="section-number">4</span>
@@ -342,14 +349,13 @@
             </div>
           </section>
 
-          <!-- CONSTANTES -->
-
           <section class="medical-section">
             <div class="section-heading">
               <span class="section-number">5</span>
 
               <div>
                 <h3>Constantes</h3>
+
                 <span class="section-hint"> Mesures observées pendant la consultation </span>
               </div>
             </div>
@@ -403,8 +409,6 @@
             </div>
           </section>
 
-          <!-- DIAGNOSTIC + CONDUITE -->
-
           <div class="medical-grid">
             <section class="medical-section">
               <div class="section-heading">
@@ -443,9 +447,7 @@
         </form>
       }
 
-      <!-- ===================================================== -->
       <!-- ACTIONS MEDICALES -->
-      <!-- ===================================================== -->
 
       @if (activeTab() === 'actions') {
         <section class="tab-content">
@@ -456,7 +458,8 @@
             </div>
 
             <span class="count-pill">
-              {{ actionsCount }} action{{ actionsCount > 1 ? 's' : '' }}
+              {{ actionsCount }}
+              action{{ actionsCount > 1 ? 's' : '' }}
             </span>
           </div>
 
@@ -542,9 +545,241 @@
         </section>
       }
 
-      <!-- ===================================================== -->
+      <!-- PRESCRIPTION -->
+
+      @if (activeTab() === 'prescription') {
+        <section class="tab-content prescription-tab">
+          <div class="tab-content__header">
+            <div>
+              <h2>Prescription</h2>
+              <p>Construisez l'ordonnance directement dans le tableau.</p>
+            </div>
+
+            @if (prescription()) {
+              <span class="count-pill"> Ordonnance enregistrée </span>
+            }
+          </div>
+
+          @if (!consultationUuid()) {
+            <div class="empty-state">
+              <div class="empty-state__icon">💊</div>
+
+              <h3>Consultation non enregistrée</h3>
+
+              <p>Enregistrez d'abord la consultation avant de créer une ordonnance.</p>
+
+              <button
+                type="button"
+                class="button button--primary"
+                (click)="selectTab('consultation')"
+              >
+                Retour à la consultation
+              </button>
+            </div>
+          } @else {
+            <div class="prescription-editor">
+              <div class="prescription-editor__intro">
+                <div class="prescription-editor__intro-icon">💊</div>
+
+                <div>
+                  <strong>
+                    {{ prescription() ? 'Modifier l’ordonnance' : 'Nouvelle ordonnance' }}
+                  </strong>
+
+                  <p>
+                    Recherchez un médicament, renseignez ses modalités de prise puis ajoutez les
+                    lignes nécessaires.
+                  </p>
+                </div>
+              </div>
+
+              <div class="prescription-table-wrapper">
+                <table class="prescription-table">
+                  <thead>
+                    <tr>
+                      <th>Médicament</th>
+                      <th>Posologie</th>
+                      <th>Voie</th>
+                      <th>Fréquence</th>
+                      <th>Durée</th>
+                      <th>Instructions</th>
+                      <th class="prescription-table__action-column">Action</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    @for (line of prescriptionLines(); track $index) {
+                      <tr class="prescription-table__row">
+                        <td class="prescription-table__medicament">
+                          <div class="medicament-autocomplete">
+                            <input
+                              type="text"
+                              [value]="getMedicamentSearch($index)"
+                              placeholder="Rechercher..."
+                              autocomplete="off"
+                              (input)="setMedicamentSearch($index, $any($event.target).value)"
+                            />
+
+                            @if (getMedicamentSearch($index) && !line.medicamentUuid) {
+                              <div class="medicament-suggestions">
+                                @for (
+                                  medicament of getMedicamentSuggestions($index);
+                                  track medicament.uuid
+                                ) {
+                                  <button
+                                    type="button"
+                                    class="medicament-suggestion"
+                                    (click)="selectionnerMedicament($index, medicament)"
+                                  >
+                                    <strong>{{ medicament.nom }}</strong>
+
+                                    <span>{{ medicament.formeGalenique }}</span>
+                                  </button>
+                                }
+
+                                @if (getMedicamentSuggestions($index).length === 0) {
+                                  <div class="medicament-suggestions__empty">
+                                    Aucun médicament trouvé.
+                                  </div>
+                                }
+                              </div>
+                            }
+                          </div>
+                        </td>
+
+                        <td>
+                          <input
+                            type="text"
+                            [value]="line.posologie"
+                            placeholder="Ex. 1 comprimé"
+                            (input)="
+                              updatePrescriptionLine($index, 'posologie', $any($event.target).value)
+                            "
+                          />
+                        </td>
+
+                        <td>
+                          <input
+                            type="text"
+                            [value]="line.voieAdministration"
+                            placeholder="Ex. Orale"
+                            (input)="
+                              updatePrescriptionLine(
+                                $index,
+                                'voieAdministration',
+                                $any($event.target).value
+                              )
+                            "
+                          />
+                        </td>
+
+                        <td>
+                          <input
+                            type="text"
+                            [value]="line.frequence"
+                            placeholder="Ex. 3 fois/jour"
+                            (input)="
+                              updatePrescriptionLine($index, 'frequence', $any($event.target).value)
+                            "
+                          />
+                        </td>
+
+                        <td>
+                          <input
+                            type="text"
+                            [value]="line.duree"
+                            placeholder="Ex. 5 jours"
+                            (input)="
+                              updatePrescriptionLine($index, 'duree', $any($event.target).value)
+                            "
+                          />
+                        </td>
+
+                        <td>
+                          <textarea
+                            rows="2"
+                            [value]="line.instructions"
+                            placeholder="Instructions..."
+                            (input)="
+                              updatePrescriptionLine(
+                                $index,
+                                'instructions',
+                                $any($event.target).value
+                              )
+                            "
+                          ></textarea>
+                        </td>
+
+                        <td class="prescription-table__actions">
+                          @if (
+                            line.medicamentUuid && line.posologie && line.frequence && line.duree
+                          ) {
+                            <button
+                              type="button"
+                              class="prescription-add-line"
+                              title="Ajouter une ligne"
+                              aria-label="Ajouter une ligne"
+                              (click)="ajouterLignePrescription()"
+                            >
+                              +
+                            </button>
+                          }
+
+                          @if (prescriptionLines().length > 1) {
+                            <button
+                              type="button"
+                              class="icon-button icon-button--danger"
+                              title="Supprimer le médicament"
+                              aria-label="Supprimer le médicament"
+                              (click)="supprimerLignePrescription($index)"
+                            >
+                              ×
+                            </button>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="prescription-tab__add">
+                <button
+                  type="button"
+                  class="button button--secondary"
+                  (click)="ajouterLignePrescription()"
+                >
+                  + Ajouter une ligne
+                </button>
+              </div>
+
+              <div class="prescription-tab__footer">
+                <span>
+                  {{ prescriptionLines().length }}
+                  médicament{{ prescriptionLines().length > 1 ? 's' : '' }}
+                </span>
+
+                <button
+                  type="button"
+                  class="button button--primary"
+                  [disabled]="isSavingPrescription()"
+                  (click)="enregistrerPrescription()"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12l4 4L19 6" />
+                  </svg>
+
+                  <span>
+                    {{ isSavingPrescription() ? 'Enregistrement...' : 'Enregistrer l’ordonnance' }}
+                  </span>
+                </button>
+              </div>
+            </div>
+          }
+        </section>
+      }
+
       <!-- HISTORIQUE -->
-      <!-- ===================================================== -->
 
       @if (activeTab() === 'historique') {
         <section class="tab-content">
@@ -568,7 +803,6 @@
 
                 <div class="timeline-item__content">
                   <h3>{{ item.title }}</h3>
-
                   <p>{{ item.description }}</p>
                 </div>
               </div>
@@ -577,9 +811,7 @@
         </section>
       }
 
-      <!-- ===================================================== -->
       <!-- NOTES -->
-      <!-- ===================================================== -->
 
       @if (activeTab() === 'notes') {
         <section class="tab-content">
@@ -657,86 +889,226 @@
       }
     </div>
 
-    <!-- ======================================================= -->
-    <!-- RIGHT SIDEBAR -->
-    <!-- ======================================================= -->
+    <!-- SIDEBAR -->
 
     <aside class="consultation-side">
-      <!-- ACTIONS POSSIBLES -->
+      <!-- MEMOIRE DE L'ORDONNANCE -->
 
-      <section class="side-card">
-        <div class="side-card__header">
-          <div class="side-card__title-icon">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1"
-              />
-              <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" />
-              <circle cx="20" cy="10" r="2" />
-            </svg>
+      @if (activeTab() === 'prescription') {
+        <section class="side-card prescription-memory-card">
+          <div class="side-card__header">
+            <div class="side-card__title-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 3h12v18H6z" />
+                <path d="M9 7h6M9 11h6M9 15h4" />
+              </svg>
+            </div>
+
+            <div>
+              <h2>Ordonnance</h2>
+
+              <span class="side-card__subtitle">
+                {{ prescription() ? 'Ordonnance enregistrée' : 'Aperçu en temps réel' }}
+              </span>
+            </div>
           </div>
 
-          <h2>Actions possibles</h2>
-        </div>
+          @if (prescriptionLines().length === 0) {
+            <div class="prescription-memory-empty">
+              <div class="prescription-memory-empty__icon">💊</div>
 
-        <div class="action-grid">
-          <button
-            type="button"
-            class="action-tile action-tile--blue"
-            (click)="openAction('prescription')"
-          >
-            <span class="action-tile__icon">💊</span>
-            <strong>Prescription</strong>
-            <small>Ajouter</small>
-          </button>
+              <strong>Aucun médicament</strong>
 
-          <button
-            type="button"
-            class="action-tile action-tile--teal"
-            (click)="openAction('vaccination')"
-          >
-            <span class="action-tile__icon">💉</span>
-            <strong>Vaccination</strong>
-            <small>Enregistrer</small>
-          </button>
+              <span>
+                Les médicaments ajoutés dans le tableau apparaîtront automatiquement ici.
+              </span>
+            </div>
+          } @else {
+            <div class="prescription-memory-list">
+              @for (line of prescriptionLines(); track $index) {
+                <article class="prescription-memory-item">
+                  <div class="prescription-memory-item__header">
+                    <span class="prescription-memory-item__number">
+                      {{ $index + 1 }}
+                    </span>
 
-          <button type="button" class="action-tile action-tile--sky" (click)="openAction('examen')">
-            <span class="action-tile__icon">🧪</span>
-            <strong>Examen</strong>
-            <small>Demander</small>
-          </button>
+                    <div>
+                      <strong>
+                        {{
+                          line.medicamentUuid
+                            ? getMedicamentLabel(line.medicamentUuid)
+                            : 'Médicament à sélectionner'
+                        }}
+                      </strong>
+                    </div>
+                  </div>
 
-          <button
-            type="button"
-            class="action-tile action-tile--green"
-            (click)="openAction('croissance')"
-          >
-            <span class="action-tile__icon">📈</span>
-            <strong>Croissance</strong>
-            <small>Enregistrer</small>
-          </button>
+                  <div class="prescription-memory-item__details">
+                    <div>
+                      <span>Posologie</span>
+                      <strong>{{ line.posologie || '—' }}</strong>
+                    </div>
 
-          <button
-            type="button"
-            class="action-tile action-tile--orange"
-            (click)="openAction('rendez-vous')"
-          >
-            <span class="action-tile__icon">📅</span>
-            <strong>Rendez-vous</strong>
-            <small>Programmer</small>
-          </button>
+                    <div>
+                      <span>Voie</span>
+                      <strong>{{ line.voieAdministration || '—' }}</strong>
+                    </div>
 
-          <button
-            type="button"
-            class="action-tile action-tile--yellow"
-            (click)="openAction('orientation')"
-          >
-            <span class="action-tile__icon">🧭</span>
-            <strong>Orientation</strong>
-            <small>Orienter</small>
-          </button>
-        </div>
-      </section>
+                    <div>
+                      <span>Fréquence</span>
+                      <strong>{{ line.frequence || '—' }}</strong>
+                    </div>
+
+                    <div>
+                      <span>Durée</span>
+                      <strong>{{ line.duree || '—' }}</strong>
+                    </div>
+
+                    <div>
+                      <span>Quantité</span>
+                      <strong>{{ line.quantite || 'À calculer' }}</strong>
+                    </div>
+                  </div>
+
+                  @if (line.instructions) {
+                    <div class="prescription-memory-item__instructions">
+                      <span>Instructions</span>
+                      <p>{{ line.instructions }}</p>
+                    </div>
+                  }
+                </article>
+              }
+            </div>
+
+            @if (prescription()) {
+              <div class="prescription-memory-card__actions">
+                <button
+                  type="button"
+                  class="prescription-memory-action"
+                  (click)="ouvrirOrdonnance()"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" />
+                    <circle cx="12" cy="12" r="2.5" />
+                  </svg>
+
+                  <span>Aperçu</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="prescription-memory-action"
+                  (click)="ouvrirOrdonnance()"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3v12" />
+                    <path d="M7 10l5 5 5-5" />
+                    <path d="M5 21h14" />
+                  </svg>
+
+                  <span>Télécharger</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="prescription-memory-action"
+                  (click)="imprimerOrdonnance()"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 9V3h12v6" />
+                    <path
+                      d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+                    />
+                    <path d="M6 14h12v7H6z" />
+                  </svg>
+
+                  <span>Imprimer</span>
+                </button>
+              </div>
+            }
+          }
+        </section>
+      } @else {
+        <!-- ACTIONS POSSIBLES -->
+
+        <section class="side-card">
+          <div class="side-card__header">
+            <div class="side-card__title-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1"
+                />
+                <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" />
+                <circle cx="20" cy="10" r="2" />
+              </svg>
+            </div>
+
+            <h2>Actions possibles</h2>
+          </div>
+
+          <div class="action-grid">
+            <button
+              type="button"
+              class="action-tile action-tile--blue"
+              (click)="openAction('prescription')"
+            >
+              <span class="action-tile__icon">💊</span>
+              <strong>Prescription</strong>
+              <small>Ajouter</small>
+            </button>
+
+            <button
+              type="button"
+              class="action-tile action-tile--teal"
+              (click)="openAction('vaccination')"
+            >
+              <span class="action-tile__icon">💉</span>
+              <strong>Vaccination</strong>
+              <small>Enregistrer</small>
+            </button>
+
+            <button
+              type="button"
+              class="action-tile action-tile--sky"
+              (click)="openAction('examen')"
+            >
+              <span class="action-tile__icon">🧪</span>
+              <strong>Examen</strong>
+              <small>Demander</small>
+            </button>
+
+            <button
+              type="button"
+              class="action-tile action-tile--green"
+              (click)="openAction('croissance')"
+            >
+              <span class="action-tile__icon">📈</span>
+              <strong>Croissance</strong>
+              <small>Enregistrer</small>
+            </button>
+
+            <button
+              type="button"
+              class="action-tile action-tile--orange"
+              (click)="openAction('rendez-vous')"
+            >
+              <span class="action-tile__icon">📅</span>
+              <strong>Rendez-vous</strong>
+              <small>Programmer</small>
+            </button>
+
+            <button
+              type="button"
+              class="action-tile action-tile--yellow"
+              (click)="openAction('orientation')"
+            >
+              <span class="action-tile__icon">🧭</span>
+              <strong>Orientation</strong>
+              <small>Orienter</small>
+            </button>
+          </div>
+        </section>
+      }
 
       <!-- RECAPITULATIF -->
 
@@ -804,6 +1176,16 @@
           </div>
 
           <div class="summary-row">
+            <span>Prescription</span>
+
+            @if (prescription()) {
+              <strong>1</strong>
+            } @else {
+              <strong>—</strong>
+            }
+          </div>
+
+          <div class="summary-row">
             <span>Notes</span>
             <strong>{{ notes().length }}</strong>
           </div>
@@ -812,9 +1194,7 @@
     </aside>
   </div>
 
-  <!-- ========================================================= -->
   <!-- ACTION MODAL -->
-  <!-- ========================================================= -->
 
   @if (selectedAction(); as action) {
     <div class="action-modal-backdrop" (click)="closeAction()">
@@ -829,10 +1209,6 @@
           <div class="action-modal__title">
             <div class="action-modal__icon">
               @switch (action) {
-                @case ('prescription') {
-                  💊
-                }
-
                 @case ('vaccination') {
                   💉
                 }
@@ -866,55 +1242,6 @@
           </button>
         </div>
 
-        <!-- PRESCRIPTION -->
-
-        @if (action === 'prescription') {
-          <div class="action-modal__body">
-            <div class="modal-section">
-              <div class="modal-section__heading">
-                <span>💊</span>
-                <strong>Médicaments</strong>
-              </div>
-
-              <div class="demo-medication">
-                <div class="demo-medication__field">
-                  <label>Médicament</label>
-                  <input type="text" value="Paracétamol 250 mg" />
-                </div>
-
-                <div class="demo-medication__field">
-                  <label>Posologie</label>
-                  <select>
-                    <option>1 comprimé × 3/jour</option>
-                    <option>1 comprimé × 2/jour</option>
-                  </select>
-                </div>
-
-                <div class="demo-medication__field">
-                  <label>Durée</label>
-                  <select>
-                    <option>3 jours</option>
-                    <option>5 jours</option>
-                    <option>7 jours</option>
-                  </select>
-                </div>
-              </div>
-
-              <button type="button" class="modal-add-button">+ Ajouter un médicament</button>
-            </div>
-
-            <div class="modal-section">
-              <div class="modal-section__heading">
-                <span>💡</span>
-                <strong>Conseils associés</strong>
-                <small>(optionnel)</small>
-              </div>
-
-              <textarea rows="4" placeholder="Ajouter des conseils pour les parents..."></textarea>
-            </div>
-          </div>
-        }
-
         <!-- VACCINATION -->
 
         @if (action === 'vaccination') {
@@ -925,6 +1252,7 @@
 
                 <select>
                   <option value="">Sélectionner un vaccin</option>
+
                   <option>ROR</option>
                   <option>BCG</option>
                   <option>DTC</option>
@@ -935,7 +1263,7 @@
               <label>
                 <span>Date</span>
 
-                <input type="date" value="2026-11-30" />
+                <input type="date" />
               </label>
             </div>
 
@@ -1016,13 +1344,13 @@
               <label>
                 <span>Date</span>
 
-                <input type="date" value="2026-12-14" />
+                <input type="date" />
               </label>
 
               <label>
                 <span>Heure</span>
 
-                <input type="time" value="10:00" />
+                <input type="time" />
               </label>
             </div>
 
@@ -1060,6 +1388,8 @@
             </label>
           </div>
         }
+
+        <!-- FOOTER -->
 
         <div class="action-modal__footer">
           <button type="button" class="button button--secondary" (click)="closeAction()">
