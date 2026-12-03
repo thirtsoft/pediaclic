@@ -1305,113 +1305,495 @@
 
             <div>
               <h2>Rendez-vous</h2>
-              <span class="tab-card__subtitle">
-                Historique des rendez-vous de {{ nomComplet }}
-              </span>
+
+              <span class="tab-card__subtitle"> Rendez-vous de {{ nomComplet }} </span>
             </div>
           </div>
 
-          <button type="button" class="btn btn--primary" (click)="voirRendezVous()">
+          <button type="button" class="btn btn--primary" (click)="ouvrirCreationRendezVous()">
+            <span>+</span>
             Nouveau rendez-vous
           </button>
         </div>
 
         <div class="appointment-filters">
-          <button type="button" class="appointment-filter appointment-filter--active">Tous</button>
+          <button
+            type="button"
+            class="appointment-filter"
+            [class.appointment-filter--active]="filtreRendezVous() === 'TOUS'"
+            (click)="changerFiltreRendezVous('TOUS')"
+          >
+            Tous
+          </button>
 
-          <button type="button" class="appointment-filter">À venir</button>
+          <button
+            type="button"
+            class="appointment-filter"
+            [class.appointment-filter--active]="filtreRendezVous() === 'A_VENIR'"
+            (click)="changerFiltreRendezVous('A_VENIR')"
+          >
+            À venir
+          </button>
 
-          <button type="button" class="appointment-filter">Réalisés</button>
+          <button
+            type="button"
+            class="appointment-filter"
+            [class.appointment-filter--active]="filtreRendezVous() === 'REALISES'"
+            (click)="changerFiltreRendezVous('REALISES')"
+          >
+            Réalisés
+          </button>
 
-          <button type="button" class="appointment-filter">Annulés</button>
+          <button
+            type="button"
+            class="appointment-filter"
+            [class.appointment-filter--active]="filtreRendezVous() === 'ANNULES'"
+            (click)="changerFiltreRendezVous('ANNULES')"
+          >
+            Annulés
+          </button>
         </div>
 
-        <div class="full-appointment-list">
-          <div class="full-appointment-row">
-            <div class="full-appointment-date">
-              <strong>15</strong>
-              <span>Déc. 2026</span>
-            </div>
+        <div class="appointment-search-filters">
+          <div class="appointment-filter-field">
+            <label for="typeRendezVous"> Type </label>
 
-            <div class="full-appointment-time">
-              <strong>10:30</strong>
-            </div>
+            <select
+              id="typeRendezVous"
+              [value]="typeRendezVous() ?? ''"
+              (change)="changerTypeRendezVous($any($event.target).value || null)"
+            >
+              <option value="">Tous les types</option>
 
-            <div class="full-appointment-main">
-              <strong>Contrôle croissance</strong>
-              <span>Avec Dr. Diallo</span>
-            </div>
-
-            <span class="appointment-list-status appointment-list-status--upcoming"> À venir </span>
-
-            <span class="appointment-list-arrow">›</span>
+              @for (type of typesRendezVous; track type) {
+                <option [value]="type">
+                  {{ getTypeRendezVousLabel(type) }}
+                </option>
+              }
+            </select>
           </div>
 
-          <div class="full-appointment-row">
-            <div class="full-appointment-date">
-              <strong>28</strong>
-              <span>Nov. 2026</span>
-            </div>
+          <div class="appointment-filter-field">
+            <label for="moisRendezVous"> Mois </label>
 
-            <div class="full-appointment-time">
-              <strong>09:00</strong>
-            </div>
+            <select
+              id="moisRendezVous"
+              [value]="moisRendezVous() ?? ''"
+              (change)="
+                changerMoisRendezVous($any($event.target).value ? +$any($event.target).value : null)
+              "
+            >
+              <option value="">Tous les mois</option>
 
-            <div class="full-appointment-main">
-              <strong>Consultation de suivi</strong>
-              <span>Avec Dr. Diallo</span>
-            </div>
-
-            <span class="appointment-list-status appointment-list-status--completed">
-              Réalisé
-            </span>
-
-            <span class="appointment-list-arrow">›</span>
+              @for (mois of moisRendezVousOptions; track mois.value) {
+                <option [value]="mois.value">
+                  {{ mois.label }}
+                </option>
+              }
+            </select>
           </div>
 
-          <div class="full-appointment-row">
-            <div class="full-appointment-date">
-              <strong>15</strong>
-              <span>Oct. 2026</span>
-            </div>
+          <div class="appointment-filter-field">
+            <label for="anneeRendezVous"> Année </label>
 
-            <div class="full-appointment-time">
-              <strong>14:30</strong>
-            </div>
+            <select
+              id="anneeRendezVous"
+              [value]="anneeRendezVous() ?? ''"
+              (change)="
+                changerAnneeRendezVous(
+                  $any($event.target).value ? +$any($event.target).value : null
+                )
+              "
+            >
+              <option value="">Toutes les années</option>
 
-            <div class="full-appointment-main">
-              <strong>Suivi pédiatrique</strong>
-              <span>Avec Dr. Diallo</span>
-            </div>
-
-            <span class="appointment-list-status appointment-list-status--cancelled"> Annulé </span>
-
-            <span class="appointment-list-arrow">›</span>
+              @for (annee of anneesRendezVous; track annee) {
+                <option [value]="annee">
+                  {{ annee }}
+                </option>
+              }
+            </select>
           </div>
 
-          <div class="full-appointment-row">
-            <div class="full-appointment-date">
-              <strong>12</strong>
-              <span>Sept. 2026</span>
-            </div>
-
-            <div class="full-appointment-time">
-              <strong>11:00</strong>
-            </div>
-
-            <div class="full-appointment-main">
-              <strong>Vaccination</strong>
-              <span>Avec Dr. Diallo</span>
-            </div>
-
-            <span class="appointment-list-status appointment-list-status--completed">
-              Réalisé
-            </span>
-
-            <span class="appointment-list-arrow">›</span>
-          </div>
+          @if (
+            typeRendezVous() !== null || moisRendezVous() !== null || anneeRendezVous() !== null
+          ) {
+            <button
+              type="button"
+              class="appointment-filter-reset"
+              (click)="reinitialiserFiltresRendezVous()"
+            >
+              Réinitialiser
+            </button>
+          }
         </div>
+
+        @if (chargementRendezVous()) {
+          <div class="appointments-loading">
+            <div class="loading-spinner"></div>
+            <span>Chargement des rendez-vous...</span>
+          </div>
+        } @else if (erreurRendezVous()) {
+          <div class="appointments-error">
+            <span>{{ erreurRendezVous() }}</span>
+
+            <button type="button" class="retry-button" (click)="chargerRendezVous()">
+              Réessayer
+            </button>
+          </div>
+        } @else {
+          <div class="full-appointment-list">
+            @for (rendezVous of rendezVousAffiches(); track rendezVous.uuid) {
+              <button
+                type="button"
+                class="full-appointment-row"
+                (click)="afficherRendezVous(rendezVous)"
+              >
+                <div class="full-appointment-date">
+                  <strong>
+                    {{ formatDateRendezVous(rendezVous.dateHeureDebut) }}
+                  </strong>
+                </div>
+
+                <div class="full-appointment-time">
+                  <strong>
+                    {{ formatHeureRendezVous(rendezVous.dateHeureDebut) }}
+                  </strong>
+
+                  <span> {{ rendezVous.dureeMinutes }} min </span>
+                </div>
+
+                <div class="full-appointment-main">
+                  <strong>
+                    {{ getTypeRendezVousLabel(rendezVous.typeRendezVous) }}
+                  </strong>
+
+                  <span>
+                    {{ rendezVous.motif }}
+                  </span>
+
+                  @if (rendezVous.note) {
+                    <small>
+                      {{ rendezVous.note }}
+                    </small>
+                  }
+                </div>
+
+                <span [class]="getEtatRendezVousClass(rendezVous.etatCode)">
+                  {{ getEtatRendezVousLabel(rendezVous.etatCode, rendezVous.etatLibelle) }}
+                </span>
+
+                <span class="appointment-list-arrow"> › </span>
+              </button>
+            } @empty {
+              <div class="empty-state">
+                <span class="empty-state-icon">📅</span>
+
+                <p>Aucun rendez-vous pour ce patient.</p>
+
+                <button type="button" class="btn btn--primary" (click)="ouvrirCreationRendezVous()">
+                  Planifier un rendez-vous
+                </button>
+              </div>
+            }
+          </div>
+
+          @if (rendezVousTotalElements() > 0) {
+            <div class="appointment-pagination">
+              <div class="pagination-info">
+                Affichage de
+                <strong>{{ rendezVousPremierePage }}</strong>
+                à
+                <strong>{{ rendezVousDernierePage }}</strong>
+                sur
+                <strong>{{ rendezVousTotalElements() }}</strong>
+                rendez-vous
+              </div>
+
+              <div class="pagination-actions">
+                <button
+                  type="button"
+                  class="pagination-button"
+                  [disabled]="rendezVousPageNumber() === 0"
+                  (click)="rendezVousPagePrecedente()"
+                >
+                  ← Précédent
+                </button>
+
+                <span class="pagination-current">
+                  Page
+                  {{ rendezVousPageNumber() + 1 }}
+                  /
+                  {{ rendezVousTotalPages() }}
+                </span>
+
+                <button
+                  type="button"
+                  class="pagination-button"
+                  [disabled]="rendezVousPageNumber() >= rendezVousTotalPages() - 1"
+                  (click)="rendezVousPageSuivante()"
+                >
+                  Suivant →
+                </button>
+              </div>
+            </div>
+          }
+        }
       </article>
+    </div>
+  }
+
+  @if (afficherFormulaireRendezVous()) {
+    <div class="appointment-modal-backdrop">
+      <section
+        class="appointment-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="appointment-modal-title"
+      >
+        <div class="appointment-modal__header">
+          <div>
+            <span class="section-kicker">Nouveau rendez-vous</span>
+
+            <h2 id="appointment-modal-title">Planifier un rendez-vous</h2>
+
+            <p>{{ nomComplet }}</p>
+          </div>
+
+          <button
+            type="button"
+            class="appointment-modal__close"
+            (click)="fermerFormulaireRendezVous()"
+            [disabled]="enregistrementRendezVous()"
+            aria-label="Fermer"
+          >
+            ×
+          </button>
+        </div>
+
+        @if (erreurAjoutRendezVous()) {
+          <div class="form-error">
+            {{ erreurAjoutRendezVous() }}
+          </div>
+        }
+
+        <form
+          class="appointment-form"
+          [formGroup]="formulaireRendezVous"
+          (ngSubmit)="creerRendezVous()"
+        >
+          <div class="appointment-form__grid">
+            @if (!estMedecinIndependant()) {
+              <div class="form-field form-field--full">
+                <label for="medecinRendezVous">
+                  Médecin <span class="required-mark">*</span>
+                </label>
+
+                <select id="medecinRendezVous" formControlName="medecinUuid">
+                  <option value="">
+                    @if (chargementMedecins()) {
+                      Chargement des médecins...
+                    } @else {
+                      Sélectionner un médecin
+                    }
+                  </option>
+
+                  @for (medecin of medecins(); track medecin.uuid) {
+                    <option [value]="medecin.uuid">
+                      {{ getMedecinNom(medecin) }}
+                    </option>
+                  }
+                </select>
+
+                @if (
+                  formulaireRendezVous.controls.medecinUuid.touched &&
+                  formulaireRendezVous.controls.medecinUuid.invalid
+                ) {
+                  <span class="form-field__error"> Le médecin est obligatoire. </span>
+                }
+              </div>
+            }
+
+            <div class="form-field">
+              <label for="dateHeureDebut">
+                Date et heure <span class="required-mark">*</span>
+              </label>
+
+              <input id="dateHeureDebut" type="datetime-local" formControlName="dateHeureDebut" />
+
+              @if (
+                formulaireRendezVous.controls.dateHeureDebut.touched &&
+                formulaireRendezVous.controls.dateHeureDebut.invalid
+              ) {
+                <span class="form-field__error"> La date et l'heure sont obligatoires. </span>
+              }
+            </div>
+
+            <div class="form-field">
+              <label for="dureeMinutes"> Durée <span class="required-mark">*</span> </label>
+
+              <select id="dureeMinutes" formControlName="dureeMinutes">
+                <option [ngValue]="15">15 minutes</option>
+                <option [ngValue]="30">30 minutes</option>
+                <option [ngValue]="45">45 minutes</option>
+                <option [ngValue]="60">1 heure</option>
+                <option [ngValue]="90">1 h 30</option>
+                <option [ngValue]="120">2 heures</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="typeRendezVousCreation">
+                Type de rendez-vous <span class="required-mark">*</span>
+              </label>
+
+              <select id="typeRendezVousCreation" formControlName="typeRendezVous">
+                @for (type of typesRendezVous; track type) {
+                  <option [ngValue]="type">
+                    {{ getTypeRendezVousLabel(type) }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="motifRendezVous"> Motif <span class="required-mark">*</span> </label>
+
+              <input
+                id="motifRendezVous"
+                type="text"
+                formControlName="motif"
+                maxlength="500"
+                placeholder="Ex. Contrôle de croissance"
+              />
+
+              @if (
+                formulaireRendezVous.controls.motif.touched &&
+                formulaireRendezVous.controls.motif.invalid
+              ) {
+                <span class="form-field__error"> Le motif est obligatoire. </span>
+              }
+            </div>
+
+            <div class="form-field form-field--full">
+              <label for="noteRendezVous">
+                Note
+                <span>Optionnel</span>
+              </label>
+
+              <input
+                id="noteRendezVous"
+                maxlength="1000"
+                formControlName="note"
+                placeholder="Informations complémentaires..."
+              />
+            </div>
+          </div>
+
+          <div class="appointment-form__footer">
+            <button
+              type="button"
+              class="btn btn--secondary"
+              (click)="fermerFormulaireRendezVous()"
+              [disabled]="enregistrementRendezVous()"
+            >
+              Annuler
+            </button>
+
+            <button
+              type="submit"
+              class="btn btn--primary"
+              [disabled]="
+                enregistrementRendezVous() || formulaireRendezVous.invalid || chargementMedecins()
+              "
+            >
+              @if (enregistrementRendezVous()) {
+                Création...
+              } @else {
+                Planifier le rendez-vous
+              }
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (rendezVousSelectionne(); as rendezVous) {
+    <div class="appointment-modal-backdrop">
+      <section
+        class="appointment-modal appointment-modal--detail"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="appointment-detail-title"
+      >
+        <div class="appointment-modal__header">
+          <div>
+            <span class="section-kicker">Rendez-vous</span>
+
+            <h2 id="appointment-detail-title">
+              {{ getTypeRendezVousLabel(rendezVous.typeRendezVous) }}
+            </h2>
+
+            <p>{{ rendezVous.motif }}</p>
+          </div>
+
+          <button
+            type="button"
+            class="appointment-modal__close"
+            (click)="fermerRendezVousDetail()"
+            aria-label="Fermer"
+          >
+            ×
+          </button>
+        </div>
+
+        <div class="appointment-detail-grid">
+          <div class="appointment-detail-item">
+            <span>Date</span>
+            <strong>
+              {{ formatDateRendezVous(rendezVous.dateHeureDebut) }}
+            </strong>
+          </div>
+
+          <div class="appointment-detail-item">
+            <span>Heure</span>
+            <strong>
+              {{ formatHeureRendezVous(rendezVous.dateHeureDebut) }}
+            </strong>
+          </div>
+
+          <div class="appointment-detail-item">
+            <span>Durée</span>
+            <strong>{{ rendezVous.dureeMinutes }} minutes</strong>
+          </div>
+
+          <div class="appointment-detail-item">
+            <span>État</span>
+            <strong [class]="getEtatRendezVousClass(rendezVous.etatCode)">
+              {{ getEtatRendezVousLabel(rendezVous.etatCode, rendezVous.etatLibelle) }}
+            </strong>
+          </div>
+        </div>
+
+        <div class="appointment-detail-section">
+          <span>Motif</span>
+          <p>{{ rendezVous.motif }}</p>
+        </div>
+
+        @if (rendezVous.note) {
+          <div class="appointment-detail-section appointment-detail-note">
+            <span>Note</span>
+            <p>{{ rendezVous.note }}</p>
+          </div>
+        }
+
+        <div class="appointment-form__footer appointment-form__footer--detail">
+          <button type="button" class="btn btn--secondary" (click)="fermerRendezVousDetail()">
+            Fermer
+          </button>
+        </div>
+      </section>
     </div>
   }
 

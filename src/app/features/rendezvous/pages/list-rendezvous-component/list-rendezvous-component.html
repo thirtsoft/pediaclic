@@ -1,0 +1,241 @@
+<section class="appointments-page">
+  <header class="appointments-page__header">
+    <div class="appointments-page__heading">
+      <span class="section-kicker">Agenda</span>
+
+      <h1>Rendez-vous</h1>
+
+      <p>Consultez et gérez les rendez-vous du cabinet.</p>
+    </div>
+
+    <button type="button" class="button button--primary" (click)="nouveauRendezVous()">
+      <span class="button__icon">+</span>
+      Nouveau rendez-vous
+    </button>
+  </header>
+
+  <section class="appointments-card">
+    <!-- En-tête du tableau + filtres -->
+    <div class="appointments-card__header">
+      <div class="appointments-card__title">
+        <h2>Liste des rendez-vous</h2>
+
+        @if (!loading()) {
+          <span class="appointments-card__count"> {{ totalElements() }} rendez-vous </span>
+        }
+      </div>
+
+      <div class="appointments-card__filters">
+        <div class="filter-field">
+          <label for="type-rendez-vous"> Type </label>
+
+          <select
+            id="type-rendez-vous"
+            [value]="typeRendezVous() ?? ''"
+            (change)="changerTypeRendezVous($any($event.target).value)"
+          >
+            <option value="">Tous les types</option>
+
+            @for (type of typesRendezVous; track type) {
+              <option [value]="type">
+                {{ afficherType(type) }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="mois-rendez-vous"> Mois </label>
+
+          <select
+            id="mois-rendez-vous"
+            [value]="moisRendezVous() ?? ''"
+            (change)="changerMoisRendezVous($any($event.target).value)"
+          >
+            <option value="">Tous les mois</option>
+
+            @for (mois of moisRendezVousOptions; track mois.value) {
+              <option [value]="mois.value">
+                {{ mois.label }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="annee-rendez-vous"> Année </label>
+
+          <select
+            id="annee-rendez-vous"
+            [value]="anneeRendezVous() ?? ''"
+            (change)="changerAnneeRendezVous($any($event.target).value)"
+          >
+            <option value="">Toutes les années</option>
+
+            @for (annee of anneesRendezVous; track annee) {
+              <option [value]="annee">
+                {{ annee }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <button type="button" class="filter-reset" (click)="reinitialiserFiltresRendezVous()">
+          Réinitialiser
+        </button>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="appointments-state">
+        <div class="appointments-loader"></div>
+
+        <p>Chargement des rendez-vous...</p>
+      </div>
+    } @else if (rendezVous().length === 0) {
+      <div class="appointments-state appointments-state--empty">
+        <div class="appointments-state__icon">
+          <span>◷</span>
+        </div>
+
+        <h3>Aucun rendez-vous</h3>
+
+        <p>Aucun rendez-vous ne correspond aux critères sélectionnés.</p>
+
+        <button type="button" class="button button--primary" (click)="nouveauRendezVous()">
+          Planifier un rendez-vous
+        </button>
+      </div>
+    } @else {
+      <div class="appointments-table-wrapper">
+        <table class="appointments-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Heure</th>
+              <th>Type</th>
+              <th>Motif</th>
+              <th>Durée</th>
+              <th>État</th>
+              <th class="appointments-table__actions">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (rendezVous of rendezVous(); track rendezVous.uuid) {
+              <tr>
+                <td>
+                  <div class="appointment-date">
+                    {{ afficherDate(rendezVous.dateHeureDebut) }}
+                  </div>
+                </td>
+
+                <td>
+                  <div class="appointment-time">
+                    <strong>
+                      {{ afficherHeure(rendezVous.dateHeureDebut) }}
+                    </strong>
+
+                    <span>
+                      →
+                      {{ afficherHeure(rendezVous.dateHeureFin) }}
+                    </span>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="appointment-type">
+                    {{ afficherType(rendezVous.typeRendezVous) }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="appointment-motif" [title]="rendezVous.motif">
+                    {{ rendezVous.motif }}
+                  </div>
+                </td>
+
+                <td>
+                  <span class="appointment-duration">
+                    {{ afficherDuree(rendezVous.dureeMinutes) }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="status-badge" [class]="classeEtat(rendezVous.etatCode)">
+                    {{ rendezVous.etatLibelle }}
+                  </span>
+                </td>
+
+                <td class="appointments-table__actions">
+                  <button
+                    type="button"
+                    class="action-button"
+                    title="Consulter le rendez-vous"
+                    (click)="consulter(rendezVous)"
+                  >
+                    Voir
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="appointments-pagination">
+        <div class="appointments-pagination__summary">
+          Affichage de
+          <strong>{{ premiereLigne() }}</strong>
+          à
+          <strong>{{ derniereLigne() }}</strong>
+          sur
+          <strong>{{ totalElements() }}</strong>
+          rendez-vous
+        </div>
+
+        <div class="appointments-pagination__controls">
+          <label for="page-size"> Afficher </label>
+
+          <select
+            id="page-size"
+            [value]="size()"
+            (change)="changerTaillePage($any($event.target).value)"
+          >
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+
+          <button
+            type="button"
+            class="pagination-button"
+            [disabled]="page() === 0"
+            (click)="pagePrecedente()"
+            aria-label="Page précédente"
+          >
+            ‹
+          </button>
+
+          <span class="pagination-page">
+            Page {{ page() + 1 }}
+
+            @if (totalPages() > 0) {
+              sur {{ totalPages() }}
+            }
+          </span>
+
+          <button
+            type="button"
+            class="pagination-button"
+            [disabled]="page() >= totalPages() - 1"
+            (click)="pageSuivante()"
+            aria-label="Page suivante"
+          >
+            ›
+          </button>
+        </div>
+      </footer>
+    }
+  </section>
+</section>

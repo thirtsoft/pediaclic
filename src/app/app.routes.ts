@@ -36,12 +36,20 @@ export const routes: Routes = [
         .then(m => m.CONSULTATION_ROUTES)
   },
 
-    {
+  {
     path: 'mesurecroissance',
     canActivate: [authGuard],
     loadChildren: () =>
       import('./features/mesurcecroissance/mesure-croissance.routes')
         .then(m => m.MESURECROISSANCE_ROUTES)
+  },
+
+  {
+    path: 'rendezvous',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./features/rendezvous/rendezvous.routes')
+        .then(m => m.RENDEZVOUS_ROUTES)
   },
 
   {

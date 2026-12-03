@@ -20,7 +20,7 @@ export class SideLayoutComponent {
     { id: 'medecin', label: 'Tableau de bord', icon: 'dashboard' },
     /*     { id: 'cabinet-dashboard', label: 'Tableau de bord2', icon: 'dashboard' }, */
     { id: 'patient', label: 'Patients', icon: 'patients' },
-    { id: 'appointments', label: 'Rendez-vous', icon: 'appointments' },
+    { id: 'rendezvous', label: 'Rendez-vous', icon: 'appointments' },
     { id: 'consultation', label: 'Consultations', icon: 'consultations' },
     { id: 'prescriptions', label: 'Ordonnances', icon: 'prescriptions' },
     { id: 'vaccinations', label: 'Vaccinations', icon: 'vaccinations' },

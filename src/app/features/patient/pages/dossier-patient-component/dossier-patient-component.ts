@@ -1,18 +1,30 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+
 import { ConsultationListeResponse } from '@core/models/consultation/consultation-list-response.model';
 import { ConsultationPatientRechercheRequest } from '@core/models/consultation/consultation-patient-recherche-request.model';
 import { ConsultationResponse } from '@core/models/consultation/consultation-response.model';
 import { StatutConsultation } from '@core/models/consultation/statut-consultation.model';
 import { TypeConsultation } from '@core/models/consultation/type-consultation.model';
+
 import { CreerMesureCroissanceRequest } from '@core/models/mesurecroissance/create-mesure-croissance-request';
 import { MesureCroissanceResponse } from '@core/models/mesurecroissance/mesure-croissance-response';
+
 import { PatientResponse } from '@core/models/patient/patient-response';
 import { RelationParentPatientResponse } from '@core/models/patient/relation-parent-patient-response';
+import { RendezVousCreateRequest } from '@core/models/rendezvous/rendezvous-create-request';
+import { RendezVousPatientRechercheRequest } from '@core/models/rendezvous/rendezvous-patient-recherche-request';
+import { RendezVousResponse } from '@core/models/rendezvous/rendezvous-response';
+import { TypeRendezVous } from '@core/models/rendezvous/type-rendez-vous.model';
+import { MedecinResponse } from '@core/models/user-manegment/medecin-response';
+import { AuthService } from '@features/auth/services/auth.service';
+
 import { ConsultationService } from '@features/consultation/service/consultation.service';
 import { MesureCroissanceService } from '@features/mesurcecroissance/service/mesurecroissance.service';
 import { PatientService } from '@features/patient/services/patient.service';
+import { RendezVousService } from '@features/rendezvous/services/rendezvous.service';
+import { UtilisateurService } from '@features/user-management/services/utilisateur.service';
 
 interface Vaccin {
   nom: string;
@@ -39,6 +51,8 @@ interface HistoriqueMedical {
   description: string;
 }
 
+type FiltreRendezVous = 'TOUS' | 'A_VENIR' | 'REALISES' | 'ANNULES';
+
 @Component({
   selector: 'app-dossier-patient-component',
   standalone: true,
@@ -51,10 +65,12 @@ export class DossierPatientComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly patientService = inject(PatientService);
   private readonly consultationService = inject(ConsultationService);
+  private readonly rendezVousService = inject(RendezVousService);
+  private readonly utilisateurService = inject(UtilisateurService);
+  private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly mesureCroissanceService = inject(MesureCroissanceService);
   private readonly fb = inject(FormBuilder);
-
 
   readonly patient = signal<PatientResponse | null>(null);
   readonly parents = signal<RelationParentPatientResponse[]>([]);
@@ -80,7 +96,6 @@ export class DossierPatientComponent implements OnInit {
   readonly typesConsultation = Object.values(TypeConsultation);
   readonly statutsConsultation = Object.values(StatutConsultation);
 
-  //
   readonly consultationSelectionnee = signal<ConsultationResponse | null>(null);
   readonly chargementConsultationDetail = signal(false);
   readonly erreurConsultationDetail = signal<string | null>(null);
@@ -122,7 +137,121 @@ export class DossierPatientComponent implements OnInit {
     perimetreCranienCm: [null as number | null],
   });
 
-  patientUuid: string = '';
+  readonly rendezVous = signal<RendezVousResponse[]>([]);
+  readonly rendezVousPage = signal<RendezVousResponse[]>([]);
+  readonly chargementRendezVous = signal(false);
+  readonly erreurRendezVous = signal<string | null>(null);
+
+  readonly rendezVousPageNumber = signal(0);
+  readonly rendezVousPageSize = signal(10);
+  readonly rendezVousTotalElements = signal(0);
+  readonly rendezVousTotalPages = signal(0);
+
+  readonly typeRendezVous = signal<TypeRendezVous | null>(null);
+  readonly moisRendezVous = signal<number | null>(null);
+  readonly anneeRendezVous = signal<number | null>(null);
+  readonly filtreRendezVous = signal<FiltreRendezVous>('TOUS');
+
+  readonly typesRendezVous = Object.values(TypeRendezVous);
+
+  readonly moisRendezVousOptions = [
+    { value: 1, label: 'Janvier' },
+    { value: 2, label: 'Février' },
+    { value: 3, label: 'Mars' },
+    { value: 4, label: 'Avril' },
+    { value: 5, label: 'Mai' },
+    { value: 6, label: 'Juin' },
+    { value: 7, label: 'Juillet' },
+    { value: 8, label: 'Août' },
+    { value: 9, label: 'Septembre' },
+    { value: 10, label: 'Octobre' },
+    { value: 11, label: 'Novembre' },
+    { value: 12, label: 'Décembre' },
+  ];
+
+  readonly anneesRendezVous = Array.from(
+    { length: 10 },
+    (_, index) => new Date().getFullYear() - index
+  );
+
+  readonly medecins = signal<MedecinResponse[]>([]);
+  readonly chargementMedecins = signal(false);
+  readonly erreurMedecins = signal<string | null>(null);
+
+  readonly roleUtilisateurConnecte = computed(
+    () => this.authService.getUtilisateurConnecte()?.role ?? null
+  );
+
+  readonly estMedecinIndependant = computed(
+    () => this.roleUtilisateurConnecte() === 'MEDECIN_INDEPENDANT'
+  );
+
+  patientUuid = '';
+
+  readonly afficherFormulaireRendezVous = signal(false);
+  readonly enregistrementRendezVous = signal(false);
+  readonly erreurAjoutRendezVous = signal<string | null>(null);
+
+  readonly rendezVousSelectionne = signal<RendezVousResponse | null>(null);
+
+  readonly formulaireRendezVous = this.fb.group({
+    dateHeureDebut: ['', Validators.required],
+    dureeMinutes: [30, [Validators.required, Validators.min(1)]],
+    typeRendezVous: [TypeRendezVous.CONSULTATION, Validators.required],
+    medecinUuid: [''],
+    motif: ['', [Validators.required, Validators.maxLength(500)]],
+    note: ['', Validators.maxLength(1000)],
+  });
+
+  readonly prochainRendezVous = computed(() => {
+    const maintenant = new Date().getTime();
+
+    return [...this.rendezVous()]
+      .filter((rendezVous) => {
+        const date = new Date(rendezVous.dateHeureDebut).getTime();
+
+        return (
+          date >= maintenant &&
+          !['ANNULE', 'REFUSE', 'NON_HONORE'].includes(rendezVous.etatCode)
+        );
+      })
+      .sort(
+        (a, b) =>
+          new Date(a.dateHeureDebut).getTime() -
+          new Date(b.dateHeureDebut).getTime()
+      )[0] ?? null;
+  });
+
+  readonly rendezVousAffiches = computed(() => {
+    const filtre = this.filtreRendezVous();
+    const maintenant = new Date().getTime();
+
+    return this.rendezVousPage().filter((rendezVous) => {
+      const dateDebut = new Date(rendezVous.dateHeureDebut).getTime();
+
+      switch (filtre) {
+        case 'A_VENIR':
+          return (
+            dateDebut >= maintenant &&
+            !['ANNULE', 'REFUSE', 'NON_HONORE'].includes(
+              rendezVous.etatCode
+            )
+          );
+
+        case 'REALISES':
+          return ['TERMINE', 'ABSENT', 'NON_HONORE'].includes(
+            rendezVous.etatCode
+          );
+
+        case 'ANNULES':
+          return ['ANNULE', 'REFUSE'].includes(rendezVous.etatCode);
+
+        default:
+          return true;
+      }
+    });
+  });
+
 
   ngOnInit(): void {
     const patientUuid = this.route.snapshot.paramMap.get('uuid');
@@ -139,13 +268,22 @@ export class DossierPatientComponent implements OnInit {
         this.parents.set(patient.parents ?? []);
         this.chargement.set(false);
         this.patientUuid = patientUuid;
+
         this.chargerDernieresConsultations();
         this.chargerMesuresCroissance();
+        this.chargerRendezVous();
+
+        if (!this.estMedecinIndependant()) {
+          this.formulaireRendezVous.controls.medecinUuid.addValidators(
+            Validators.required
+          );
+          this.formulaireRendezVous.controls.medecinUuid.updateValueAndValidity();
+
+          this.chargerMedecins();
+        }
       },
       error: () => {
-        this.erreur.set(
-          'Impossible de charger les informations du patient.'
-        );
+        this.erreur.set('Impossible de charger les informations du patient.');
         this.chargement.set(false);
       },
     });
@@ -171,17 +309,10 @@ export class DossierPatientComponent implements OnInit {
     const naissance = new Date(patient.dateNaissance);
     const aujourdHui = new Date();
 
-    let annees =
-      aujourdHui.getFullYear() - naissance.getFullYear();
+    let annees = aujourdHui.getFullYear() - naissance.getFullYear();
+    let mois = aujourdHui.getMonth() - naissance.getMonth();
 
-    let mois =
-      aujourdHui.getMonth() - naissance.getMonth();
-
-    if (
-      mois < 0 ||
-      (mois === 0 &&
-        aujourdHui.getDate() < naissance.getDate())
-    ) {
+    if (mois < 0 || (mois === 0 && aujourdHui.getDate() < naissance.getDate())) {
       annees--;
       mois += 12;
     }
@@ -346,7 +477,6 @@ export class DossierPatientComponent implements OnInit {
     this.chargerConsultations(0);
   }
 
-
   allerAuxConsultations(): void {
     this.selectTab('consultations');
     this.chargerConsultations(0);
@@ -383,7 +513,10 @@ export class DossierPatientComponent implements OnInit {
   }
 
   get consultationDernierePage(): number {
-    return Math.min((this.consultationPage() + 1) * this.consultationSize(), this.consultationTotalElements());
+    return Math.min(
+      (this.consultationPage() + 1) * this.consultationSize(),
+      this.consultationTotalElements()
+    );
   }
 
   formatDateConsultation(date: string): string {
@@ -397,7 +530,11 @@ export class DossierPatientComponent implements OnInit {
       return date;
     }
 
-    return new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', }).format(valeur);
+    return new Intl.DateTimeFormat('fr-FR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    }).format(valeur);
   }
 
   getTypeConsultationLabel(type: ConsultationListeResponse['typeConsultation']): string {
@@ -477,9 +614,351 @@ export class DossierPatientComponent implements OnInit {
     }
 
     return new Intl.DateTimeFormat('fr-FR', {
-      day: '2-digit', month: '2-digit', year: 'numeric',
-      hour: '2-digit', minute: '2-digit',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
     }).format(valeur);
+  }
+
+  chargerMedecins(): void {
+    if (this.estMedecinIndependant()) {
+      return;
+    }
+    this.chargementMedecins.set(true);
+    this.erreurMedecins.set(null);
+    this.utilisateurService.afficherLesMedecins().subscribe({
+      next: (medecins) => {
+        this.medecins.set(medecins);
+        this.chargementMedecins.set(false);
+      },
+      error: () => {
+        this.medecins.set([]);
+        this.chargementMedecins.set(false);
+        this.erreurMedecins.set(
+          'Impossible de charger la liste des médecins.'
+        );
+      },
+    });
+  }
+
+  getMedecinNom(medecin: MedecinResponse): string {
+    return `${medecin.prenom} ${medecin.nom}`;
+  }
+
+  chargerRendezVous(page: number = this.rendezVousPageNumber()): void {
+    if (!this.patientUuid) {
+      return;
+    }
+
+    this.chargementRendezVous.set(true);
+    this.erreurRendezVous.set(null);
+
+    const request: RendezVousPatientRechercheRequest = {
+      typeRendezVous: this.typeRendezVous() ?? undefined,
+      mois: this.moisRendezVous() ?? undefined,
+      annee: this.anneeRendezVous() ?? undefined,
+    };
+
+    this.rendezVousService
+      .rechercherParPatient(
+        this.patientUuid, request, page, this.rendezVousPageSize()
+      )
+      .subscribe({
+        next: (response) => {
+          const data = response.data;
+
+          this.rendezVous.set(data.content);
+          this.rendezVousPage.set(data.content);
+          this.rendezVousPageNumber.set(data.number);
+          this.rendezVousTotalElements.set(data.totalElements);
+          this.rendezVousTotalPages.set(data.totalPages);
+
+          this.chargementRendezVous.set(false);
+        },
+        error: () => {
+          this.rendezVous.set([]);
+          this.rendezVousPage.set([]);
+          this.rendezVousTotalElements.set(0);
+          this.rendezVousTotalPages.set(0);
+
+          this.erreurRendezVous.set(
+            'Impossible de charger les rendez-vous du patient.'
+          );
+
+          this.chargementRendezVous.set(false);
+        },
+      });
+  }
+
+  changerTypeRendezVous(type: TypeRendezVous | null): void {
+    this.typeRendezVous.set(type);
+    this.chargerRendezVous(0);
+  }
+
+  changerMoisRendezVous(mois: number | null): void {
+    this.moisRendezVous.set(mois);
+    this.chargerRendezVous(0);
+  }
+
+  changerAnneeRendezVous(annee: number | null): void {
+    this.anneeRendezVous.set(annee);
+    this.chargerRendezVous(0);
+  }
+
+  changerFiltreRendezVous(filtre: FiltreRendezVous): void {
+    this.filtreRendezVous.set(filtre);
+  }
+
+  reinitialiserFiltresRendezVous(): void {
+    this.typeRendezVous.set(null);
+    this.moisRendezVous.set(null);
+    this.anneeRendezVous.set(null);
+    this.filtreRendezVous.set('TOUS');
+
+    this.chargerRendezVous(0);
+  }
+
+  rendezVousPagePrecedente(): void {
+    const page = this.rendezVousPageNumber();
+
+    if (page > 0) {
+      this.chargerRendezVous(page - 1);
+    }
+  }
+
+  rendezVousPageSuivante(): void {
+    const page = this.rendezVousPageNumber();
+    const totalPages = this.rendezVousTotalPages();
+
+    if (page < totalPages - 1) {
+      this.chargerRendezVous(page + 1);
+    }
+  }
+
+  get rendezVousPremierePage(): number {
+    if (this.rendezVousTotalElements() === 0) {
+      return 0;
+    }
+
+    return (
+      this.rendezVousPageNumber() *
+      this.rendezVousPageSize() +
+      1
+    );
+  }
+
+  get rendezVousDernierePage(): number {
+    return Math.min(
+      (this.rendezVousPageNumber() + 1) *
+      this.rendezVousPageSize(),
+      this.rendezVousTotalElements()
+    );
+  }
+
+  getTypeRendezVousLabel(type: TypeRendezVous): string {
+    switch (type) {
+      case TypeRendezVous.CONSULTATION:
+        return 'Consultation';
+      case TypeRendezVous.SUIVI:
+        return 'Suivi';
+      case TypeRendezVous.VACCINATION:
+        return 'Vaccination';
+      case TypeRendezVous.CONTROLE:
+        return 'Contrôle';
+      case TypeRendezVous.URGENCE:
+        return 'Urgence';
+      case TypeRendezVous.TELECONSULTATION:
+        return 'Téléconsultation';
+      case TypeRendezVous.AUTRE:
+        return 'Autre';
+      default:
+        return type;
+    }
+  }
+
+  getEtatRendezVousClass(code: string): string {
+    switch (code) {
+      case 'PROGRAMME':
+      case 'CONFIRME':
+        return 'appointment-list-status appointment-list-status--upcoming';
+
+      case 'EN_ATTENTE':
+        return 'appointment-list-status appointment-list-status--pending';
+
+      case 'EN_COURS':
+        return 'appointment-list-status appointment-list-status--progress';
+
+      case 'TERMINE':
+      case 'ABSENT':
+      case 'NON_HONORE':
+        return 'appointment-list-status appointment-list-status--completed';
+
+      case 'ANNULE':
+      case 'REFUSE':
+        return 'appointment-list-status appointment-list-status--cancelled';
+
+      case 'REPORTE':
+        return 'appointment-list-status appointment-list-status--rescheduled';
+
+      default:
+        return 'appointment-list-status';
+    }
+  }
+
+  getEtatRendezVousLabel(code: string, libelle: string): string {
+    if (libelle) {
+      return libelle;
+    }
+
+    switch (code) {
+      case 'PROGRAMME':
+        return 'Programmé';
+      case 'CONFIRME':
+        return 'Confirmé';
+      case 'EN_ATTENTE':
+        return 'En attente';
+      case 'EN_COURS':
+        return 'En cours';
+      case 'TERMINE':
+        return 'Terminé';
+      case 'REPORTE':
+        return 'Reporté';
+      case 'ANNULE':
+        return 'Annulé';
+      case 'ABSENT':
+        return 'Absent';
+      case 'REFUSE':
+        return 'Refusé';
+      case 'NON_HONORE':
+        return 'Non honoré';
+      default:
+        return code;
+    }
+  }
+
+  formatDateRendezVous(date: string): string {
+    if (!date) {
+      return '—';
+    }
+
+    const valeur = new Date(date);
+
+    if (Number.isNaN(valeur.getTime())) {
+      return date;
+    }
+
+    return new Intl.DateTimeFormat('fr-FR', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    })
+      .format(valeur)
+      .replace('.', '');
+  }
+
+  formatHeureRendezVous(date: string): string {
+    if (!date) {
+      return '—';
+    }
+
+    const valeur = new Date(date);
+
+    if (Number.isNaN(valeur.getTime())) {
+      return date;
+    }
+
+    return new Intl.DateTimeFormat('fr-FR', {
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(valeur);
+  }
+
+  ouvrirCreationRendezVous(): void {
+    this.erreurAjoutRendezVous.set(null);
+    this.erreurMedecins.set(null);
+
+    this.formulaireRendezVous.reset({
+      dateHeureDebut: this.formaterDatePourInput(
+        new Date(Date.now() + 60 * 60 * 1000)
+      ),
+      dureeMinutes: 30,
+      typeRendezVous: TypeRendezVous.CONSULTATION,
+      medecinUuid: this.estMedecinIndependant()
+        ? ''
+        : this.medecins().length === 1
+          ? this.medecins()[0].uuid
+          : '',
+      motif: '',
+      note: '',
+    });
+
+    this.afficherFormulaireRendezVous.set(true);
+  }
+
+  fermerFormulaireRendezVous(): void {
+    if (this.enregistrementRendezVous()) {
+      return;
+    }
+
+    this.afficherFormulaireRendezVous.set(false);
+    this.erreurAjoutRendezVous.set(null);
+  }
+
+  creerRendezVous(): void {
+    if (!this.patientUuid) {
+      return;
+    }
+
+    this.erreurAjoutRendezVous.set(null);
+
+    if (this.formulaireRendezVous.invalid) {
+      this.formulaireRendezVous.markAllAsTouched();
+      return;
+    }
+
+    const valeur = this.formulaireRendezVous.getRawValue();
+
+    const request: RendezVousCreateRequest = {
+      patientUuid: this.patientUuid,
+      dateHeureDebut: valeur.dateHeureDebut!,
+      dureeMinutes: valeur.dureeMinutes!,
+      typeRendezVous: valeur.typeRendezVous!,
+      motif: valeur.motif!,
+      note: valeur.note || undefined,
+      ...(this.estMedecinIndependant()
+        ? {}
+        : { medecinUuid: valeur.medecinUuid! }),
+    };
+
+    this.enregistrementRendezVous.set(true);
+
+    this.rendezVousService.creer(request).subscribe({
+      next: () => {
+        this.enregistrementRendezVous.set(false);
+        this.afficherFormulaireRendezVous.set(false);
+        this.formulaireRendezVous.reset();
+
+        this.chargerRendezVous(0);
+      },
+      error: (error) => {
+        this.enregistrementRendezVous.set(false);
+
+        this.erreurAjoutRendezVous.set(
+          error?.error?.message ??
+          'Impossible de créer le rendez-vous.'
+        );
+      },
+    });
+  }
+
+  afficherRendezVous(rendezVous: RendezVousResponse): void {
+    this.rendezVousSelectionne.set(rendezVous);
+  }
+
+  fermerRendezVousDetail(): void {
+    this.rendezVousSelectionne.set(null);
   }
 
   chargerMesuresCroissance(): void {
@@ -506,7 +985,9 @@ export class DossierPatientComponent implements OnInit {
         },
         error: () => {
           this.mesuresCroissance.set([]);
-          this.erreurCroissance.set('Impossible de charger les mesures de croissance.');
+          this.erreurCroissance.set(
+            'Impossible de charger les mesures de croissance.'
+          );
           this.chargementCroissance.set(false);
         },
       });
@@ -565,10 +1046,12 @@ export class DossierPatientComponent implements OnInit {
   private formaterDateCroissance(date: string): string {
     const valeur = new Date(date);
 
-    return valeur.toLocaleDateString('fr-FR', {
-      day: '2-digit',
-      month: 'short',
-    }).replace('.', '');
+    return valeur
+      .toLocaleDateString('fr-FR', {
+        day: '2-digit',
+        month: 'short',
+      })
+      .replace('.', '');
   }
 
   private calculerPoints(mesures: ReturnType<typeof this.growthData>, propriete: 'poids' | 'taille'): string {
@@ -616,7 +1099,11 @@ export class DossierPatientComponent implements OnInit {
     this.calculerPoints(this.growthData(), 'poids')
   );
 
-  calculerPointY(mesures: ReturnType<typeof this.growthData>, propriete: 'poids' | 'taille', index: number): number {
+  calculerPointY(
+    mesures: ReturnType<typeof this.growthData>,
+    propriete: 'poids' | 'taille',
+    index: number
+  ): number {
     const valeurs = mesures
       .map((mesure) => mesure[propriete])
       .filter((valeur): valeur is number => valeur != null);
@@ -634,13 +1121,19 @@ export class DossierPatientComponent implements OnInit {
     const minimum = min - marge;
     const maximum = max + marge;
 
-    return 200 - (((valeur - minimum) / (maximum - minimum)) * 200);
+    return 200 - (
+      ((valeur - minimum) / (maximum - minimum)) * 200
+    );
   }
 
-  calculerPointX(mesures: ReturnType<typeof this.growthData>, index: number): number {
+  calculerPointX(
+    mesures: ReturnType<typeof this.growthData>,
+    index: number
+  ): number {
     if (mesures.length === 1) {
       return 500;
     }
+
     return (index / (mesures.length - 1)) * 1000;
   }
 
@@ -669,6 +1162,7 @@ export class DossierPatientComponent implements OnInit {
     if (this.enregistrementCroissance()) {
       return;
     }
+
     this.afficherFormulaireCroissance.set(false);
     this.erreurAjoutCroissance.set(null);
   }
@@ -679,6 +1173,7 @@ export class DossierPatientComponent implements OnInit {
     const jour = String(date.getDate()).padStart(2, '0');
     const heures = String(date.getHours()).padStart(2, '0');
     const minutes = String(date.getMinutes()).padStart(2, '0');
+
     return `${annee}-${mois}-${jour}T${heures}:${minutes}`;
   }
 
@@ -717,7 +1212,6 @@ export class DossierPatientComponent implements OnInit {
       next: () => {
         this.enregistrementCroissance.set(false);
         this.afficherFormulaireCroissance.set(false);
-
         this.formulaireCroissance.reset();
 
         this.chargerMesuresCroissance();
@@ -727,11 +1221,13 @@ export class DossierPatientComponent implements OnInit {
         this.enregistrementCroissance.set(false);
 
         this.erreurAjoutCroissance.set(
-          error?.error?.message ?? 'Impossible d’enregistrer la mesure de croissance.'
+          error?.error?.message ??
+          'Impossible d’enregistrer la mesure de croissance.'
         );
       },
     });
   }
+
 
   readonly vaccins: Vaccin[] = [
     {
@@ -809,23 +1305,6 @@ export class DossierPatientComponent implements OnInit {
     },
   ];
 
-  /*
-  readonly growthData = [
-    { mois: 'Déc.', poids: 15.8, taille: 102 },
-    { mois: 'Jan.', poids: 15.9, taille: 102.5 },
-    { mois: 'Fév.', poids: 16.0, taille: 103 },
-    { mois: 'Mar.', poids: 16.1, taille: 103.2 },
-    { mois: 'Avr.', poids: 16.2, taille: 103.4 },
-    { mois: 'Mai.', poids: 16.3, taille: 103.6 },
-    { mois: 'Juin.', poids: 16.5, taille: 103.8 },
-    { mois: 'Juil.', poids: 16.5, taille: 104 },
-    { mois: 'Août.', poids: 16.6, taille: 104.1 },
-    { mois: 'Sept.', poids: 16.7, taille: 104.3 },
-    { mois: 'Oct.', poids: 16.8, taille: 104.5 },
-    { mois: 'Nov.', poids: 16.8, taille: 104.8 },
-  ];
-  */
-
   readonly activeTab = signal('overview');
 
   readonly tabs = [
@@ -868,14 +1347,22 @@ export class DossierPatientComponent implements OnInit {
 
   selectTab(tabId: string): void {
     this.activeTab.set(tabId);
+
     if (tabId === 'consultations') {
       this.chargerConsultations(0);
     }
-    if (tabId === 'growth' && this.mesuresCroissance().length === 0) {
+
+    if (tabId === 'appointments') {
+      this.chargerRendezVous(0);
+    }
+
+    if (
+      tabId === 'growth' &&
+      this.mesuresCroissance().length === 0
+    ) {
       this.chargerMesuresCroissance();
     }
   }
-
 
   nouvelleConsultation(): void {
     if (!this.patientUuid) {
@@ -885,7 +1372,9 @@ export class DossierPatientComponent implements OnInit {
     void this.router.navigate(
       ['/consultation/create'],
       {
-        queryParams: { patientUuid: this.patientUuid }
+        queryParams: {
+          patientUuid: this.patientUuid,
+        },
       }
     );
   }
@@ -903,12 +1392,8 @@ export class DossierPatientComponent implements OnInit {
   }
 
   voirRendezVous(): void {
-    console.log('Ouverture des rendez-vous du patient');
+    this.selectTab('appointments');
   }
-
-  /*   afficherConsultation(consultation: ConsultationHistorique): void {
-      console.log('Consultation sélectionnée :', consultation);
-    } */
 
   getVaccinStatusClass(vaccin: Vaccin): string {
     return vaccin.statut === 'FAIT'
