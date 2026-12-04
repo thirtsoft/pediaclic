@@ -1043,6 +1043,30 @@ export class DossierPatientComponent implements OnInit {
     return derniere - premiere;
   });
 
+  private formaterVariation(valeur: number): string {
+  return valeur.toFixed(2);
+}
+
+variationPoidsFormatee(): string | null {
+  const variation = this.variationPoids();
+
+  if (variation === null) {
+    return null;
+  }
+
+  return this.formaterVariation(variation);
+}
+
+variationTailleFormatee(): string | null {
+  const variation = this.variationTaille();
+
+  if (variation === null) {
+    return null;
+  }
+
+  return this.formaterVariation(variation);
+}
+
   private formaterDateCroissance(date: string): string {
     const valeur = new Date(date);
 

@@ -35,10 +35,14 @@ export class AuthService {
 
   enregistrerSession(response: LoginResponse): void {
     localStorage.setItem(this.ACCESS_TOKEN_KEY, response.token);
-
     localStorage.setItem(this.AUTH_USER_KEY, JSON.stringify(response));
   }
 
+  actualiserSession(): Observable<LoginResponse> {
+    return this.http
+      .post<LoginResponse>(`${this.apiUrl}/refresh-session`, {})
+      .pipe(tap(response => this.enregistrerSession(response)));
+  }
   getToken(): string | null {
     return localStorage.getItem(this.ACCESS_TOKEN_KEY);
   }

@@ -621,9 +621,10 @@
                     <div class="growth-value growth-value--height">
                       <strong> {{ derniereMesureCroissance()?.tailleCm }} cm </strong>
 
-                      @if (variationTaille() !== null) {
+                      @if (variationTailleFormatee() !== null) {
                         <span>
-                          ({{ variationTaille()! >= 0 ? '+' : '' }}{{ variationTaille() }} cm)
+                          ({{ variationTaille()! >= 0 ? '+' : ''
+                          }}{{ variationTailleFormatee() }} cm)
                         </span>
                       }
                     </div>
@@ -632,10 +633,9 @@
                   @if (derniereMesureCroissance()?.poidsKg != null) {
                     <div class="growth-value growth-value--weight">
                       <strong> {{ derniereMesureCroissance()?.poidsKg }} kg </strong>
-
-                      @if (variationPoids() !== null) {
+                      @if (variationPoidsFormatee() !== null) {
                         <span>
-                          ({{ variationPoids()! >= 0 ? '+' : '' }}{{ variationPoids() }} kg)
+                          ({{ variationPoids()! >= 0 ? '+' : '' }}{{ variationPoidsFormatee() }} kg)
                         </span>
                       }
                     </div>
@@ -2006,9 +2006,9 @@
                 <div class="growth-value growth-value--height">
                   <strong> {{ derniereMesureCroissance()?.tailleCm }} cm </strong>
 
-                  @if (variationTaille() !== null) {
+                  @if (variationTailleFormatee() !== null) {
                     <span>
-                      ({{ variationTaille()! >= 0 ? '+' : '' }}{{ variationTaille() }} cm)
+                      ({{ variationTaille()! >= 0 ? '+' : '' }}{{ variationTailleFormatee() }} cm)
                     </span>
                   }
                 </div>
@@ -2018,9 +2018,9 @@
                 <div class="growth-value growth-value--weight">
                   <strong> {{ derniereMesureCroissance()?.poidsKg }} kg </strong>
 
-                  @if (variationPoids() !== null) {
+                  @if (variationPoidsFormatee() !== null) {
                     <span>
-                      ({{ variationPoids()! >= 0 ? '+' : '' }}{{ variationPoids() }} kg)
+                      ({{ variationPoids()! >= 0 ? '+' : '' }}{{ variationPoidsFormatee() }} kg)
                     </span>
                   }
                 </div>

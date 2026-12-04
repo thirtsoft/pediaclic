@@ -608,28 +608,28 @@
                   </thead>
 
                   <tbody>
-                    @for (line of prescriptionLines(); track $index) {
+                    @for (line of prescriptionLines(); track line.id) {
                       <tr class="prescription-table__row">
                         <td class="prescription-table__medicament">
                           <div class="medicament-autocomplete">
                             <input
                               type="text"
-                              [value]="getMedicamentSearch($index)"
+                              [value]="getMedicamentSearch(line.id)"
                               placeholder="Rechercher..."
                               autocomplete="off"
-                              (input)="setMedicamentSearch($index, $any($event.target).value)"
+                              (input)="setMedicamentSearch(line.id, $any($event.target).value)"
                             />
 
-                            @if (getMedicamentSearch($index) && !line.medicamentUuid) {
+                            @if (getMedicamentSearch(line.id) && !line.medicamentUuid) {
                               <div class="medicament-suggestions">
                                 @for (
-                                  medicament of getMedicamentSuggestions($index);
+                                  medicament of getMedicamentSuggestions(line.id);
                                   track medicament.uuid
                                 ) {
                                   <button
                                     type="button"
                                     class="medicament-suggestion"
-                                    (click)="selectionnerMedicament($index, medicament)"
+                                    (click)="selectionnerMedicament(line.id, medicament)"
                                   >
                                     <strong>{{ medicament.nom }}</strong>
 
@@ -637,7 +637,7 @@
                                   </button>
                                 }
 
-                                @if (getMedicamentSuggestions($index).length === 0) {
+                                @if (getMedicamentSuggestions(line.id).length === 0) {
                                   <div class="medicament-suggestions__empty">
                                     Aucun médicament trouvé.
                                   </div>
@@ -653,7 +653,11 @@
                             [value]="line.posologie"
                             placeholder="Ex. 1 comprimé"
                             (input)="
-                              updatePrescriptionLine($index, 'posologie', $any($event.target).value)
+                              updatePrescriptionLine(
+                                line.id,
+                                'posologie',
+                                $any($event.target).value
+                              )
                             "
                           />
                         </td>
@@ -665,7 +669,7 @@
                             placeholder="Ex. Orale"
                             (input)="
                               updatePrescriptionLine(
-                                $index,
+                                line.id,
                                 'voieAdministration',
                                 $any($event.target).value
                               )
@@ -679,7 +683,11 @@
                             [value]="line.frequence"
                             placeholder="Ex. 3 fois/jour"
                             (input)="
-                              updatePrescriptionLine($index, 'frequence', $any($event.target).value)
+                              updatePrescriptionLine(
+                                line.id,
+                                'frequence',
+                                $any($event.target).value
+                              )
                             "
                           />
                         </td>
@@ -690,52 +698,78 @@
                             [value]="line.duree"
                             placeholder="Ex. 5 jours"
                             (input)="
-                              updatePrescriptionLine($index, 'duree', $any($event.target).value)
+                              updatePrescriptionLine(line.id, 'duree', $any($event.target).value)
                             "
                           />
                         </td>
 
                         <td>
-                          <textarea
-                            rows="2"
+                          <input
                             [value]="line.instructions"
                             placeholder="Instructions..."
                             (input)="
                               updatePrescriptionLine(
-                                $index,
+                                line.id,
                                 'instructions',
                                 $any($event.target).value
                               )
                             "
-                          ></textarea>
+                          />
                         </td>
 
                         <td class="prescription-table__actions">
-                          @if (
-                            line.medicamentUuid && line.posologie && line.frequence && line.duree
-                          ) {
-                            <button
-                              type="button"
-                              class="prescription-add-line"
-                              title="Ajouter une ligne"
-                              aria-label="Ajouter une ligne"
-                              (click)="ajouterLignePrescription()"
-                            >
-                              +
-                            </button>
-                          }
+                          <div class="prescription-table__actions-inner">
+                            @if (
+                              line.medicamentUuid && line.posologie && line.frequence && line.duree
+                            ) {
+                              <button
+                                type="button"
+                                class="prescription-add-line"
+                                title="Ajouter une ligne"
+                                aria-label="Ajouter une ligne"
+                                (click)="ajouterLignePrescription()"
+                              >
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  width="16"
+                                  height="16"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  aria-hidden="true"
+                                >
+                                  <path d="M12 5v14M5 12h14" />
+                                </svg>
+                              </button>
+                            }
 
-                          @if (prescriptionLines().length > 1) {
-                            <button
-                              type="button"
-                              class="icon-button icon-button--danger"
-                              title="Supprimer le médicament"
-                              aria-label="Supprimer le médicament"
-                              (click)="supprimerLignePrescription($index)"
-                            >
-                              ×
-                            </button>
-                          }
+                            @if (prescriptionLines().length > 1) {
+                              <button
+                                type="button"
+                                class="icon-button icon-button--danger"
+                                title="Supprimer le médicament"
+                                aria-label="Supprimer le médicament"
+                                (click)="supprimerLignePrescription(line.id)"
+                              >
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  width="16"
+                                  height="16"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <path d="M3 6h18" />
+                                  <path d="M8 6V4h8v2" />
+                                  <path d="M19 6l-1 14H6L5 6" />
+                                  <path d="M10 11v6M14 11v6" />
+                                </svg>
+                              </button>
+                            }
+                          </div>
                         </td>
                       </tr>
                     }
@@ -743,7 +777,7 @@
                 </table>
               </div>
 
-              <div class="prescription-tab__add">
+              <!--     <div class="prescription-tab__add">
                 <button
                   type="button"
                   class="button button--secondary"
@@ -751,13 +785,10 @@
                 >
                   + Ajouter une ligne
                 </button>
-              </div>
+              </div> -->
 
               <div class="prescription-tab__footer">
-                <span>
-                  {{ prescriptionLines().length }}
-                  médicament{{ prescriptionLines().length > 1 ? 's' : '' }}
-                </span>
+                <span> </span>
 
                 <button
                   type="button"
@@ -924,12 +955,12 @@
               </span>
             </div>
           } @else {
-            <div class="prescription-memory-list">
-              @for (line of prescriptionLines(); track $index) {
-                <article class="prescription-memory-item">
+            <!-- <div class="prescription-memory-list">
+              @for (line of prescriptionLines(); track line.id; let i = $index) {
+                <div class="prescription-memory-item">
                   <div class="prescription-memory-item__header">
                     <span class="prescription-memory-item__number">
-                      {{ $index + 1 }}
+                      {{ i + 1 }}
                     </span>
 
                     <div>
@@ -976,10 +1007,69 @@
                       <p>{{ line.instructions }}</p>
                     </div>
                   }
-                </article>
+                </div>
               }
-            </div>
+            </div> -->
 
+            <section class="side-card prescription-memory-card">
+              <div class="side-card__header">
+                <h3>Récapitulatif ordonnance</h3>
+              </div>
+
+              <div class="prescription-memory-list">
+                @for (
+                  line of prescriptionLines();
+                  track line.id;
+                  let i = $index;
+                  let last = $last
+                ) {
+                  <div class="prescription-memory-item">
+                    <div class="prescription-memory-item__title">
+                      {{ i + 1 }}.
+                      {{
+                        line.medicamentUuid ? getMedicamentLabel(line.medicamentUuid) : 'Médicament'
+                      }}
+                    </div>
+
+                    <div class="prescription-memory-item__meta">
+                      @if (line.posologie) {
+                        <div>
+                          <span>Posologie : </span> <strong>{{ line.posologie }}</strong>
+                        </div>
+                      }
+                      @if (line.voieAdministration) {
+                        <div>
+                          <span>Voie : </span> <strong>{{ line.voieAdministration }}</strong>
+                        </div>
+                      }
+                      @if (line.frequence) {
+                        <div>
+                          <span>Fréquence : </span> <strong>{{ line.frequence }}</strong>
+                        </div>
+                      }
+                      @if (line.duree) {
+                        <div>
+                          <span>Durée : </span> <strong>{{ line.duree }}</strong>
+                        </div>
+                      }
+
+                      <div>
+                        <span>Quantité : </span>
+                        <strong>{{ line.quantite || 'À calculer' }}</strong>
+                      </div>
+
+                      @if (line.instructions) {
+                        <div class="prescription-memory-item__note">{{ line.instructions }}</div>
+                      }
+                    </div>
+                  </div>
+
+                  @if (!last) {
+                    <div class="prescription-memory-divider" aria-hidden="true">---------</div>
+                  }
+                }
+              </div>
+            </section>
             @if (prescription()) {
               <div class="prescription-memory-card__actions">
                 <button

@@ -8,9 +8,7 @@ import { StatutConsultation } from '@core/models/consultation/statut-consultatio
 import { TypeConsultation } from '@core/models/consultation/type-consultation.model';
 import { PatientResponse } from '@core/models/patient/patient-response';
 
-import { CreerLignePrescriptionRequest } from '@core/models/prescription/creer-ligne-prescription-request.model';
 import { CreerPrescriptionRequest } from '@core/models/prescription/creer-prescription-request.model';
-import { ModifierLignePrescriptionRequest } from '@core/models/prescription/modifier-ligne-prescription-request.model';
 import { ModifierPrescriptionRequest } from '@core/models/prescription/modifier-prescription-request.model';
 import { PrescriptionResponse } from '@core/models/prescription/prescription-response.model';
 
@@ -59,6 +57,7 @@ interface ConsultationNote {
 }
 
 interface PrescriptionLineForm {
+  id: number;
   medicamentUuid: string;
   posologie: string;
   voieAdministration: string;
@@ -121,6 +120,8 @@ export class NouvelleConsultationComponent {
   readonly prescriptionLines = signal<PrescriptionLineForm[]>([]);
 
   readonly prescriptionDirty = signal(false);
+
+  private prescriptionLineId = 0;
 
   readonly medicamentSearchTerms = signal<Record<number, string>>({});
 
@@ -499,8 +500,16 @@ export class NouvelleConsultationComponent {
       )
       .subscribe({
         next: response => {
+          const medicaments =
+            response.content ?? [];
+
           this.medicaments.set(
-            response.content
+            medicaments
+          );
+
+          console.log(
+            'Médicaments chargés :',
+            medicaments
           );
 
           if (this.prescription()) {
@@ -515,95 +524,73 @@ export class NouvelleConsultationComponent {
             'Erreur lors du chargement des médicaments',
             error
           );
+
+          this.medicaments.set([]);
         },
       });
   }
 
-  getMedicamentSearch(index: number): string {
-    return this.medicamentSearchTerms()[index] ?? '';
+  getMedicamentSearch(lineId: number): string {
+    return this.medicamentSearchTerms()[lineId] ?? '';
   }
 
-  setMedicamentSearch(
-    index: number,
-    value: string
-  ): void {
+  setMedicamentSearch(lineId: number, value: string): void {
     this.medicamentSearchTerms.update(
       terms => ({
         ...terms,
-        [index]: value,
+        [lineId]: value,
       })
     );
 
-    const line =
-      this.prescriptionLines()[index];
+    const line = this.prescriptionLines().find(item => item.id === lineId);
 
-    if (line?.medicamentUuid) {
-      this.updatePrescriptionLine(
-        index,
-        'medicamentUuid',
-        ''
-      );
+    if (!line) {
+      return;
+    }
+
+    if (line.medicamentUuid) {
+      this.updatePrescriptionLine(lineId, 'medicamentUuid', '');
     } else {
       this.marquerPrescriptionModifiee();
     }
   }
 
-  getMedicamentSuggestions(
-    index: number
-  ): MedicamentResponse[] {
-    const search =
-      this.getMedicamentSearch(index)
-        .trim()
-        .toLowerCase();
-
+  getMedicamentSuggestions(lineId: number): MedicamentResponse[] {
+    const search = this.normaliserRecherche(this.getMedicamentSearch(lineId));
     if (!search) {
       return [];
     }
-
     return this.medicaments()
       .filter(medicament => {
-        const nom =
-          medicament.nom.toLowerCase();
-
-        const forme =
-          medicament.formeGalenique
-            .toLowerCase();
-
-        return (
-          nom.includes(search) ||
-          forme.includes(search)
-        );
+        const nom = this.normaliserRecherche(medicament.nom);
+        const forme = this.normaliserRecherche(medicament.formeGalenique);
+        return (nom.includes(search) || forme.includes(search));
       })
       .slice(0, 8);
   }
 
-  selectionnerMedicament(
-    index: number,
-    medicament: MedicamentResponse
-  ): void {
-    this.medicamentSearchTerms.update(
-      terms => ({
-        ...terms,
-        [index]:
-          `${medicament.nom} — ${medicament.formeGalenique}`,
-      })
-    );
-
-    this.updatePrescriptionLine(
-      index,
-      'medicamentUuid',
-      medicament.uuid
-    );
+  private normaliserRecherche(value: string | null | undefined): string {
+    return (value ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toLowerCase();
   }
 
-  getMedicamentLabel(
-    medicamentUuid: string
-  ): string {
-    const medicament =
-      this.medicaments().find(
-        item =>
-          item.uuid === medicamentUuid
-      );
+  selectionnerMedicament(lineId: number, medicament: MedicamentResponse): void {
+    this.medicamentSearchTerms.update(terms => ({
+      ...terms,
+      [lineId]: `${medicament.nom} — ${medicament.formeGalenique}`,
+    })
+    );
+
+    this.updatePrescriptionLine(lineId, 'medicamentUuid', medicament.uuid);
+  }
+
+  getMedicamentLabel(medicamentUuid: string): string {
+    const medicament = this.medicaments().find(item =>
+      item.uuid === medicamentUuid
+    );
 
     if (!medicament) {
       return 'Médicament non renseigné';
@@ -612,13 +599,10 @@ export class NouvelleConsultationComponent {
     return `${medicament.nom} — ${medicament.formeGalenique}`;
   }
 
-  getMedicamentForme(
-    medicamentUuid: string
-  ): string {
+  getMedicamentForme(medicamentUuid: string): string {
     return (
       this.medicaments().find(
-        item =>
-          item.uuid === medicamentUuid
+        item => item.uuid === medicamentUuid
       )?.formeGalenique ?? ''
     );
   }
@@ -719,93 +703,55 @@ export class NouvelleConsultationComponent {
       });
   }
 
-  private creerFormLineDepuisResponse(
-    ligne: PrescriptionResponse['lignes'][number]
-  ): PrescriptionLineForm {
+  private creerFormLineDepuisResponse(ligne: PrescriptionResponse['lignes'][number]): PrescriptionLineForm {
     return {
-      medicamentUuid:
-        ligne.medicamentUuid,
-
-      posologie:
-        ligne.posologie,
-
-      voieAdministration:
-        ligne.voieAdministration ??
-        '',
-
-      frequence:
-        ligne.frequence ??
-        '',
-
-      duree:
-        ligne.duree ??
-        '',
-
-      quantite:
-        ligne.quantite ??
+      id: ++this.prescriptionLineId,
+      medicamentUuid: ligne.medicamentUuid,
+      posologie: ligne.posologie,
+      voieAdministration: ligne.voieAdministration ?? '',
+      frequence: ligne.frequence ?? '',
+      duree: ligne.duree ?? '',
+      quantite: ligne.quantite ??
         this.calculerQuantite(
           ligne.posologie,
           ligne.frequence ?? '',
           ligne.duree ?? ''
         ),
 
-      instructions:
-        ligne.instructions ??
-        '',
+      instructions: ligne.instructions ?? '',
     };
   }
 
-  private initialiserRechercheMedicaments(
-    lignes: PrescriptionLineForm[]
-  ): void {
-    const searchTerms: Record<
-      number,
-      string
-    > = {};
-
-    lignes.forEach(
-      (ligne, index) => {
-        if (!ligne.medicamentUuid) {
-          return;
-        }
-
-        const medicament =
-          this.medicaments().find(
-            item =>
-              item.uuid ===
-              ligne.medicamentUuid
-          );
-
-        if (medicament) {
-          searchTerms[index] =
-            `${medicament.nom} — ${medicament.formeGalenique}`;
-        }
+  private initialiserRechercheMedicaments(lignes: PrescriptionLineForm[]): void {
+    const searchTerms: Record<number, string> = {};
+    lignes.forEach(line => {
+      if (!line.medicamentUuid) {
+        return;
       }
-    );
+      const medicament = this.medicaments().find(item =>
+        item.uuid === line.medicamentUuid
+      );
 
-    this.medicamentSearchTerms.set(
-      searchTerms
-    );
+      if (medicament) {
+        searchTerms[line.id] = `${medicament.nom} — ${medicament.formeGalenique}`;
+      }
+    });
+
+    this.medicamentSearchTerms.set(searchTerms);
   }
 
-  ajouterLignePrescription(
-    marquerModifiee = true
-  ): void {
-    const index =
-      this.prescriptionLines().length;
-
-    this.prescriptionLines.update(
-      lines => [
-        ...lines,
-        this.creerLigneVide(),
-      ]
+  ajouterLignePrescription(marquerModifiee = true): void {
+    const nouvelleLigne = this.creerLigneVide();
+    this.prescriptionLines.update(lines => [
+      ...lines,
+      nouvelleLigne,
+    ]
     );
 
-    this.medicamentSearchTerms.update(
-      terms => ({
-        ...terms,
-        [index]: '',
-      })
+    this.medicamentSearchTerms.update(terms => ({
+      ...terms,
+      [nouvelleLigne.id]: '',
+    })
     );
 
     if (marquerModifiee) {
@@ -813,98 +759,44 @@ export class NouvelleConsultationComponent {
     }
   }
 
-  supprimerLignePrescription(
-    index: number
-  ): void {
-    if (
-      this.prescriptionLines().length <= 1
-    ) {
+  supprimerLignePrescription(lineId: number): void {
+    if (this.prescriptionLines().length <= 1) {
       return;
     }
 
-    this.prescriptionLines.update(
-      lines =>
-        lines.filter(
-          (_, currentIndex) =>
-            currentIndex !== index
-        )
+    this.prescriptionLines.update(lines =>
+      lines.filter(line => line.id !== lineId)
     );
 
-    this.medicamentSearchTerms.update(
-      terms => {
-        const newTerms: Record<
-          number,
-          string
-        > = {};
-
-        Object.entries(terms).forEach(
-          ([key, value]) => {
-            const currentIndex =
-              Number(key);
-
-            if (
-              currentIndex < index
-            ) {
-              newTerms[currentIndex] =
-                value;
-            }
-
-            if (
-              currentIndex > index
-            ) {
-              newTerms[
-                currentIndex - 1
-              ] = value;
-            }
-          }
-        );
-
-        return newTerms;
-      }
+    this.medicamentSearchTerms.update(terms => {
+      const newTerms: Record<number, string> = { ...terms, };
+      delete newTerms[lineId];
+      return newTerms;
+    }
     );
 
     this.marquerPrescriptionModifiee();
   }
 
-  updatePrescriptionLine(
-    index: number,
-    field: keyof PrescriptionLineForm,
-    value: string
-  ): void {
-    this.prescriptionLines.update(
-      lines =>
-        lines.map(
-          (
-            line,
-            currentIndex
-          ) => {
-            if (
-              currentIndex !== index
-            ) {
-              return line;
-            }
+  updatePrescriptionLine(lineId: number, field: keyof PrescriptionLineForm, value: string): void {
+    this.prescriptionLines.update(lines =>
+      lines.map(line => {
+        if (line.id !== lineId) {
+          return line;
+        }
 
-            const updatedLine: PrescriptionLineForm = {
-              ...line,
-              [field]: value,
-            };
+        const updatedLine: PrescriptionLineForm = {
+          ...line,
+          [field]: value,
+        };
 
-            if (
-              field === 'posologie' ||
-              field === 'frequence' ||
-              field === 'duree'
-            ) {
-              updatedLine.quantite =
-                this.calculerQuantite(
-                  updatedLine.posologie,
-                  updatedLine.frequence,
-                  updatedLine.duree
-                );
-            }
+        if (field === 'posologie' || field === 'frequence' || field === 'duree') {
+          updatedLine.quantite = this.calculerQuantite(
+            updatedLine.posologie, updatedLine.frequence, updatedLine.duree);
+        }
 
-            return updatedLine;
-          }
-        )
+        return updatedLine;
+      })
     );
 
     this.marquerPrescriptionModifiee();
@@ -912,6 +804,7 @@ export class NouvelleConsultationComponent {
 
   private creerLigneVide(): PrescriptionLineForm {
     return {
+      id: ++this.prescriptionLineId,
       medicamentUuid: '',
       posologie: '',
       voieAdministration: '',
@@ -921,6 +814,7 @@ export class NouvelleConsultationComponent {
       instructions: '',
     };
   }
+
 
   private marquerPrescriptionModifiee(): void {
     this.prescriptionDirty.set(true);
@@ -1131,121 +1025,61 @@ export class NouvelleConsultationComponent {
       });
   }
 
-  private finaliserSauvegardePrescription(
-    prescription: PrescriptionResponse,
-    message: string,
-    historiqueTitle: string
-  ): void {
-    this.prescription.set(
-      prescription
+  private finaliserSauvegardePrescription(prescription: PrescriptionResponse,
+    message: string, historiqueTitle: string): void {
+    this.prescription.set(prescription);
+
+    const lignes = prescription.lignes.map(ligne => this.creerFormLineDepuisResponse(ligne));
+
+    this.prescriptionLines.set(lignes);
+
+    this.initialiserRechercheMedicaments(lignes);
+    this.prescriptionDirty.set(false);
+
+    this.ajouterActionPrescription(prescription);
+
+    this.history.update(items => [
+      ...items,
+      {
+        time: this.getCurrentTime(),
+        title: historiqueTitle,
+        description: `${prescription.lignes.length} médicament${prescription.lignes.length > 1 ? 's' : ''} dans l’ordonnance.`,
+      },
+    ]
     );
 
-    const lignes =
-      prescription.lignes.map(
-        ligne =>
-          this.creerFormLineDepuisResponse(
-            ligne
-          )
-      );
-
-    this.prescriptionLines.set(
-      lignes
-    );
-
-    this.initialiserRechercheMedicaments(
-      lignes
-    );
-
-    this.prescriptionDirty.set(
-      false
-    );
-
-    this.ajouterActionPrescription(
-      prescription
-    );
-
-    this.history.update(
-      items => [
-        ...items,
-        {
-          time:
-            this.getCurrentTime(),
-
-          title:
-            historiqueTitle,
-
-          description:
-            `${prescription.lignes.length} médicament${prescription.lignes.length > 1 ? 's' : ''} dans l’ordonnance.`,
-        },
-      ]
-    );
-
-    this.showSuccessMessage(
-      message
-    );
-
-    this.activeTab.set(
-      'prescription'
-    );
+    this.showSuccessMessage(message);
+    this.activeTab.set('prescription');
   }
 
   // ---------------------------------------------------------------------------
   // CALCUL QUANTITE
   // ---------------------------------------------------------------------------
 
-  private calculerQuantite(
-    posologie: string,
-    frequence: string,
-    duree: string
-  ): string {
-    const dose =
-      this.extraireNombre(
-        posologie
-      );
+  private calculerQuantite(posologie: string, frequence: string, duree: string): string {
+    const dose = this.extraireNombre(posologie);
 
-    const prisesParJour =
-      this.extrairePrisesParJour(
-        frequence
-      );
+    const prisesParJour = this.extrairePrisesParJour(frequence);
+    const nombreJours = this.extraireNombreJours(duree);
 
-    const nombreJours =
-      this.extraireNombreJours(
-        duree
-      );
-
-    if (
-      dose === null ||
-      prisesParJour === null ||
-      nombreJours === null
-    ) {
+    if (dose === null || prisesParJour === null || nombreJours === null) {
       return '';
     }
 
-    const quantite =
-      dose *
-      prisesParJour *
-      nombreJours;
+    const quantite = dose * prisesParJour * nombreJours;
 
-    if (
-      !Number.isFinite(quantite) ||
-      quantite <= 0
-    ) {
+    if (!Number.isFinite(quantite) || quantite <= 0) {
       return '';
     }
 
-    const unite =
-      this.extraireUnitePosologie(
-        posologie
-      );
-
-    const valeur =
-      Number.isInteger(quantite)
-        ? String(quantite)
-        : String(
-          Number(
-            quantite.toFixed(2)
-          )
-        ).replace('.', ',');
+    const unite = this.extraireUnitePosologie(posologie);
+    const valeur = Number.isInteger(quantite)
+      ? String(quantite)
+      : String(
+        Number(
+          quantite.toFixed(2)
+        )
+      ).replace('.', ',');
 
     return unite
       ? `${valeur} ${this.formaterUnite(unite, quantite)}`
