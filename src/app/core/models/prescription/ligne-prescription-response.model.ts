@@ -1,6 +1,8 @@
 export interface LignePrescriptionResponse {
   uuid: string;
   medicamentUuid: string;
+  medicamentNom: string;
+  medicamentFormeGalenique: string;
   posologie: string;
   voieAdministration?: string;
   frequence?: string;

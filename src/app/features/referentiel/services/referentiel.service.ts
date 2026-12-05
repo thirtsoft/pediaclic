@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { CreerMedicamentRequest } from '@core/models/referentiel/creer-medicament-request.model';
 import { MedicamentResponse } from '@core/models/referentiel/medicament-response.model';
 import { ModifierMedicamentRequest } from '@core/models/referentiel/modifier-medicament-request.model';
+import { EtatResponse } from '@core/models/referentiel/etat-response.model'
 import { PageResponse } from '@core/shared/page-response.model';
 import { environment } from '@env/environment';
 import { Observable } from 'rxjs';
@@ -15,8 +16,6 @@ export class ReferentielService {
   private readonly http = inject(HttpClient);
 
   private readonly baseUrl = `${environment.apiUrl}/referentiel`;
-
-
   private readonly apiUrlMedicament = `${this.baseUrl}/medicaments`;
 
   creer(request: CreerMedicamentRequest): Observable<MedicamentResponse> {
@@ -41,5 +40,9 @@ export class ReferentielService {
 
   supprimer(uuid: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrlMedicament}/${uuid}`);
+  }
+
+  rechercherEtatsVaccination(): Observable<EtatResponse[]> {
+    return this.http.get<EtatResponse[]>(`${this.baseUrl}/etats-vaccinations`);
   }
 }

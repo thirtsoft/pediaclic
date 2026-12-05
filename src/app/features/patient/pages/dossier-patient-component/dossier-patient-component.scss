@@ -3051,3 +3051,567 @@ button {
     }
   }
 }
+
+/* ================================================================
+   ONGLET VACCINATIONS
+   ================================================================ */
+
+.vaccination-tab {
+  width: 100%;
+}
+
+.vaccination-tab .vaccination-card {
+  padding: 1.15rem;
+}
+
+/* ================================================================
+   EN-TÊTE
+   ================================================================ */
+
+.vaccination-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.vaccination-header .section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.vaccination-header .section-title h2 {
+  margin: 0;
+  color: $pediasaas-navy;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.tab-card__subtitle {
+  display: block;
+  margin-top: 0.22rem;
+  color: $pediasaas-muted;
+  font-size: 0.66rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.vaccination-add-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 34px;
+  padding: 0.48rem 0.75rem;
+  border: 1px solid rgba($pediasaas-teal, 0.3);
+  border-radius: 7px;
+  background: rgba($pediasaas-teal, 0.06);
+  color: $pediasaas-teal-dark;
+  font-family: inherit;
+  font-size: 0.64rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+
+  svg {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+  }
+
+  &:hover {
+    background: rgba($pediasaas-teal, 0.11);
+    border-color: rgba($pediasaas-teal, 0.5);
+  }
+}
+
+/* ================================================================
+   TABLEAU
+   ================================================================ */
+
+.vaccination-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e7edef;
+  border-radius: 8px;
+  background: $pediasaas-white;
+}
+
+.vaccination-table {
+  width: 100%;
+  min-width: 1050px;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+
+  thead {
+    background: #f8fafb;
+  }
+
+  th {
+    padding: 0.68rem 0.65rem;
+    border-bottom: 1px solid #e5ebed;
+    color: $pediasaas-muted;
+    font-size: 0.59rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0.65rem;
+    border-bottom: 1px solid #edf1f2;
+    color: $pediasaas-navy;
+    font-size: 0.64rem;
+    line-height: 1.3;
+    vertical-align: middle;
+  }
+
+  tbody tr {
+    background: $pediasaas-white;
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: #fbfdfd;
+    }
+
+    &:last-child td {
+      border-bottom: 0;
+    }
+  }
+
+  th:nth-child(1),
+  td:nth-child(1) {
+    width: 17%;
+  }
+
+  th:nth-child(2),
+  td:nth-child(2) {
+    width: 7%;
+  }
+
+  th:nth-child(3),
+  td:nth-child(3) {
+    width: 12%;
+  }
+
+  th:nth-child(4),
+  td:nth-child(4) {
+    width: 13%;
+  }
+
+  th:nth-child(5),
+  td:nth-child(5) {
+    width: 17%;
+  }
+
+  th:nth-child(6),
+  td:nth-child(6) {
+    width: 20%;
+  }
+
+  th:nth-child(7),
+  td:nth-child(7) {
+    width: 14%;
+  }
+}
+
+/* ================================================================
+   NOM DU VACCIN
+   ================================================================ */
+
+.vaccination-name-cell {
+  min-width: 145px;
+}
+
+.vaccination-name {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+
+  strong {
+    display: block;
+    color: $pediasaas-navy;
+    font-size: 0.66rem;
+    font-weight: 750;
+    line-height: 1.3;
+  }
+}
+
+.vaccination-custom-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0.15rem 0.38rem;
+  border-radius: 4px;
+  background: rgba($pediasaas-orange, 0.1);
+  color: $pediasaas-orange;
+  font-size: 0.52rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+/* ================================================================
+   DATE PRÉVUE
+   ================================================================ */
+
+.vaccination-date {
+  display: inline-flex;
+  align-items: center;
+  color: $pediasaas-muted;
+  font-size: 0.63rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ================================================================
+   ÉTAT ACTUEL
+   ================================================================ */
+
+.vaccination-status__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.vaccination-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  width: fit-content;
+  padding: 0.28rem 0.48rem;
+  border-radius: 5px;
+  font-size: 0.56rem;
+  font-weight: 750;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* À faire */
+
+.vaccination-status--a-faire {
+  background: #edf8f8;
+  color: $pediasaas-teal-dark;
+}
+
+/* En retard */
+
+.vaccination-status--en-retard {
+  background: #fff1e8;
+  color: $pediasaas-orange;
+}
+
+/* Administrée */
+
+.vaccination-status--administree {
+  background: #eaf8f1;
+  color: #15945b;
+}
+
+/* Reportée */
+
+.vaccination-status--reportee {
+  background: #f1eff9;
+  color: #6657a2;
+}
+
+/* ================================================================
+   SÉLECTEUR NOUVEL ÉTAT
+   ================================================================ */
+
+.vaccination-state-control {
+  width: 100%;
+  min-width: 125px;
+}
+
+.vaccination-state-select {
+  display: block;
+  width: 100%;
+  min-height: 31px;
+  padding: 0.35rem 1.7rem 0.35rem 0.55rem;
+  border: 1px solid #dfe7e9;
+  border-radius: 6px;
+  background: $pediasaas-white;
+  color: $pediasaas-navy;
+  font-family: inherit;
+  font-size: 0.59rem;
+  font-weight: 700;
+  line-height: 1.2;
+  outline: none;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:focus {
+    border-color: $pediasaas-teal;
+    box-shadow: 0 0 0 2px rgba($pediasaas-teal, 0.1);
+  }
+}
+
+/* ================================================================
+   DATE D'ADMINISTRATION
+   ================================================================ */
+
+.vaccination-administration-date {
+  margin-top: 0.4rem;
+
+  input {
+    display: block;
+    width: 100%;
+    min-height: 30px;
+    padding: 0.32rem 0.45rem;
+    border: 1px solid #dfe7e9;
+    border-radius: 5px;
+    background: $pediasaas-white;
+    color: $pediasaas-navy;
+    font-family: inherit;
+    font-size: 0.58rem;
+    outline: none;
+
+    &:focus {
+      border-color: $pediasaas-teal;
+      box-shadow: 0 0 0 2px rgba($pediasaas-teal, 0.1);
+    }
+  }
+}
+
+/* ================================================================
+   MOTIF
+   ================================================================ */
+
+.vaccination-motif-input {
+  display: block;
+  width: 100%;
+  min-width: 135px;
+  min-height: 31px;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #dfe7e9;
+  border-radius: 6px;
+  background: $pediasaas-white;
+  color: $pediasaas-navy;
+  font-family: inherit;
+  font-size: 0.59rem;
+  outline: none;
+
+  &::placeholder {
+    color: #aab5b8;
+  }
+
+  &:focus {
+    border-color: $pediasaas-teal;
+    box-shadow: 0 0 0 2px rgba($pediasaas-teal, 0.1);
+  }
+}
+
+.vaccination-motif-empty {
+  color: #aab5b8;
+  font-size: 0.68rem;
+}
+
+/* ================================================================
+   HISTORIQUE
+   ================================================================ */
+
+.vaccination-history-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  min-height: 30px;
+  padding: 0.3rem 0.45rem;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: $pediasaas-muted;
+  font-family: inherit;
+  font-size: 0.58rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+  }
+
+  &:hover {
+    background: #f2f8f8;
+    color: $pediasaas-teal-dark;
+  }
+}
+
+/* ================================================================
+   PROCHAINE VACCINATION
+   ================================================================ */
+
+.vaccination-next {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 0.85rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #dceff1;
+  border-radius: 7px;
+  background: #f7fcfc;
+}
+
+.vaccination-next__icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba($pediasaas-teal, 0.1);
+  color: $pediasaas-teal-dark;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.vaccination-next > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.vaccination-next strong {
+  color: $pediasaas-navy;
+  font-size: 0.64rem;
+  font-weight: 800;
+}
+
+.vaccination-next span:not(.vaccination-next__icon) {
+  color: $pediasaas-muted;
+  font-size: 0.59rem;
+  font-weight: 600;
+}
+
+/* ================================================================
+   ACTIONS
+   ================================================================ */
+
+.vaccination-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #edf1f2;
+}
+
+.vaccination-cancel-button,
+.vaccination-save-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 34px;
+  padding: 0.45rem 0.8rem;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.62rem;
+  font-weight: 750;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+}
+
+.vaccination-cancel-button {
+  border: 1px solid #dfe7e9;
+  background: $pediasaas-white;
+  color: $pediasaas-muted;
+
+  &:hover {
+    border-color: #cbd5d7;
+    background: #fafcfc;
+    color: $pediasaas-navy;
+  }
+}
+
+.vaccination-save-button {
+  border: 1px solid $pediasaas-teal;
+  background: $pediasaas-teal;
+  color: $pediasaas-white;
+
+  &:hover {
+    border-color: $pediasaas-teal-dark;
+    background: $pediasaas-teal-dark;
+  }
+}
+
+/* ================================================================
+   RESPONSIVE
+   ================================================================ */
+
+@media (max-width: 1000px) {
+  .vaccination-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .vaccination-add-button {
+    align-self: flex-start;
+  }
+
+  .vaccination-table {
+    min-width: 1000px;
+  }
+}
+
+@media (max-width: 600px) {
+  .vaccination-tab .vaccination-card {
+    padding: 0.8rem;
+  }
+
+  .vaccination-add-button {
+    width: 100%;
+  }
+
+  .vaccination-footer {
+    flex-direction: column-reverse;
+
+    button {
+      width: 100%;
+    }
+  }
+
+  .vaccination-next {
+    align-items: flex-start;
+  }
+}

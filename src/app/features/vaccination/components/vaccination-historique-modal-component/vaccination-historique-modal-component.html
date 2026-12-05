@@ -1,0 +1,266 @@
+<div class="modal-backdrop" (click)="fermerModal()">
+  <section
+    class="historique-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="historique-modal-title"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- En-tête -->
+    <header class="modal-header">
+      <div class="modal-header__content">
+        <div class="modal-header__icon">
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 8v4l2.5 1.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+
+        <div>
+          <h2 id="historique-modal-title">
+            Historique de vaccination
+          </h2>
+
+          @if (vaccinationNom()) {
+            <p>{{ vaccinationNom() }}</p>
+          } @else {
+            <p>Historique des changements d’état</p>
+          }
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="modal-close"
+        aria-label="Fermer"
+        title="Fermer"
+        (click)="fermerModal()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            d="M6 6l12 12M18 6L6 18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Contenu -->
+    <div class="modal-body">
+
+      @if (chargement()) {
+        <div class="history-state">
+          <div class="loading-spinner"></div>
+          <p>Chargement de l’historique...</p>
+        </div>
+      }
+
+      @else if (erreur()) {
+        <div class="history-state history-state--error">
+          <div class="state-icon">!</div>
+
+          <h3>Impossible de charger l’historique</h3>
+
+          <p>
+            Une erreur est survenue lors du chargement des
+            changements de cette vaccination.
+          </p>
+
+          <button
+            type="button"
+            class="retry-button"
+            (click)="recharger()"
+          >
+            Réessayer
+          </button>
+        </div>
+      }
+
+      @else if (historique().length === 0) {
+        <div class="history-state">
+          <div class="state-icon state-icon--empty">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 8v4l2.5 1.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+
+          <h3>Aucun historique</h3>
+
+          <p>
+            Aucun changement n’a encore été enregistré pour
+            cette vaccination.
+          </p>
+        </div>
+      }
+
+      @else {
+        <div class="history-intro">
+          <span class="history-intro__count">
+            {{ historique().length }}
+            {{ historique().length > 1 ? 'événements' : 'événement' }}
+          </span>
+
+          <span class="history-intro__label">
+            Historique chronologique
+          </span>
+        </div>
+
+        <div class="timeline">
+          @for (
+            evenement of historique();
+            track evenement.uuid;
+            let first = $first;
+            let last = $last
+          ) {
+            <article class="timeline-item">
+
+              <div class="timeline-marker">
+                <span
+                  class="timeline-marker__dot"
+                  [class]="getEtatClass(evenement.nouvelEtatCode)"
+                >
+                  {{ getEtatIcon(evenement.nouvelEtatCode) }}
+                </span>
+
+                @if (!last) {
+                  <span class="timeline-line"></span>
+                }
+              </div>
+
+              <div class="history-card">
+
+                <div class="history-card__header">
+                  <div class="history-card__transition">
+
+                    @if (evenement.ancienEtatCode) {
+                      <span
+                        class="status-badge"
+                        [class]="getEtatClass(evenement.ancienEtatCode)"
+                      >
+                        <span class="status-badge__icon">
+                          {{ getEtatIcon(evenement.ancienEtatCode) }}
+                        </span>
+
+                        {{ evenement.ancienEtatLibelle }}
+                      </span>
+
+                      <span class="transition-arrow">
+                        →
+                      </span>
+                    }
+
+                    <span
+                      class="status-badge"
+                      [class]="getEtatClass(evenement.nouvelEtatCode)"
+                    >
+                      <span class="status-badge__icon">
+                        {{ getEtatIcon(evenement.nouvelEtatCode) }}
+                      </span>
+
+                      {{ evenement.nouvelEtatLibelle }}
+                    </span>
+                  </div>
+
+                  <time
+                    class="history-date"
+                    [attr.datetime]="evenement.dateChangement"
+                  >
+                    {{ evenement.dateChangement | date:'dd/MM/yyyy à HH:mm' }}
+                  </time>
+                </div>
+
+                <div class="history-card__details">
+
+                  @if (evenement.datePrevue) {
+                    <div class="history-detail">
+                      <span class="history-detail__label">
+                        Date prévue
+                      </span>
+
+                      <span class="history-detail__value">
+                        {{ evenement.datePrevue | date:'dd/MM/yyyy' }}
+                      </span>
+                    </div>
+                  }
+
+                  @if (evenement.dateAdministration) {
+                    <div class="history-detail">
+                      <span class="history-detail__label">
+                        Date d’administration
+                      </span>
+
+                      <span class="history-detail__value">
+                        {{ evenement.dateAdministration | date:'dd/MM/yyyy' }}
+                      </span>
+                    </div>
+                  }
+
+                  @if (evenement.utilisateurUuid) {
+                    <div class="history-detail">
+                      <span class="history-detail__label">
+                        Utilisateur
+                      </span>
+
+                      <span class="history-detail__value history-detail__value--user">
+                        {{ evenement.utilisateurUuid }}
+                      </span>
+                    </div>
+                  }
+
+                  @if (evenement.remarque) {
+                    <div class="history-detail history-detail--full">
+                      <span class="history-detail__label">
+                        Motif / remarque
+                      </span>
+
+                      <span class="history-detail__value">
+                        {{ evenement.remarque }}
+                      </span>
+                    </div>
+                  }
+
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Pied -->
+    <footer class="modal-footer">
+      <button
+        type="button"
+        class="button button--secondary"
+        (click)="fermerModal()"
+      >
+        Fermer
+      </button>
+    </footer>
+  </section>
+</div>

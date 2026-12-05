@@ -18,17 +18,41 @@ import { RendezVousPatientRechercheRequest } from '@core/models/rendezvous/rende
 import { RendezVousResponse } from '@core/models/rendezvous/rendezvous-response';
 import { TypeRendezVous } from '@core/models/rendezvous/type-rendez-vous.model';
 import { MedecinResponse } from '@core/models/user-manegment/medecin-response';
-import { AuthService } from '@features/auth/services/auth.service';
+import { EtatVaccination, VaccinationPatientResponse } from '@core/models/vaccination/vaccination.model';
 
+import { EtatResponse } from '@core/models/referentiel/etat-response.model';
+import { AuthService } from '@features/auth/services/auth.service';
 import { ConsultationService } from '@features/consultation/service/consultation.service';
 import { MesureCroissanceService } from '@features/mesurcecroissance/service/mesurecroissance.service';
 import { PatientService } from '@features/patient/services/patient.service';
+import { ReferentielService } from '@features/referentiel/services/referentiel.service';
 import { RendezVousService } from '@features/rendezvous/services/rendezvous.service';
 import { UtilisateurService } from '@features/user-management/services/utilisateur.service';
+import { VaccinationHistoriqueModalComponent } from '@features/vaccination/components/vaccination-historique-modal-component/vaccination-historique-modal-component';
+import { VaccinationService } from '@features/vaccination/services/vaccination.service';
+import { forkJoin } from 'rxjs';
+import { PrescriptionService } from '@features/prescription/services/prescription.service';
+import { PrescriptionResponse } from '@core/models/prescription/prescription-response.model';
 
 interface Vaccin {
+  id: string;
   nom: string;
-  statut: 'FAIT' | 'A_PREVOIR';
+  dose: number | null;
+  datePrevue: string;
+
+  etatUuid: string;
+  etat: EtatVaccination;
+
+
+  nouvelEtat: EtatVaccination | null;
+  nouvelEtatUuid: string | null;
+
+  dateAdministration: string | null;
+  numeroLot: string | null;
+  siteInjection: string | null;
+  motif: string;
+
+  horsCalendrier: boolean;
 }
 
 interface ActionSuivi {
@@ -56,7 +80,10 @@ type FiltreRendezVous = 'TOUS' | 'A_VENIR' | 'REALISES' | 'ANNULES';
 @Component({
   selector: 'app-dossier-patient-component',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [
+    ReactiveFormsModule,
+    VaccinationHistoriqueModalComponent,
+  ],
   templateUrl: './dossier-patient-component.html',
   styleUrl: './dossier-patient-component.scss',
 })
@@ -70,6 +97,9 @@ export class DossierPatientComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly mesureCroissanceService = inject(MesureCroissanceService);
+  private readonly vaccinationService = inject(VaccinationService);
+  private readonly referentielService = inject(ReferentielService);
+  private readonly prescriptionService = inject(PrescriptionService);
   private readonly fb = inject(FormBuilder);
 
   readonly patient = signal<PatientResponse | null>(null);
@@ -252,6 +282,18 @@ export class DossierPatientComponent implements OnInit {
     });
   });
 
+  readonly vaccins = signal<Vaccin[]>([]);
+  readonly chargementVaccinations = signal(false);
+  readonly erreurVaccinations = signal<string | null>(null);
+
+  readonly afficherHistoriqueVaccination = signal(false);
+  readonly vaccinationHistoriqueSelectionnee = signal<Vaccin | null>(null);
+
+  readonly etatsVaccination = signal<EtatResponse[]>([]);
+
+  readonly prescriptions = signal<PrescriptionResponse[]>([]);
+  readonly prescriptionsChargement = signal(false);
+  readonly prescriptionsErreur = signal(false);
 
   ngOnInit(): void {
     const patientUuid = this.route.snapshot.paramMap.get('uuid');
@@ -272,6 +314,7 @@ export class DossierPatientComponent implements OnInit {
         this.chargerDernieresConsultations();
         this.chargerMesuresCroissance();
         this.chargerRendezVous();
+        this.chargerEtatsVaccination();
 
         if (!this.estMedecinIndependant()) {
           this.formulaireRendezVous.controls.medecinUuid.addValidators(
@@ -285,6 +328,20 @@ export class DossierPatientComponent implements OnInit {
       error: () => {
         this.erreur.set('Impossible de charger les informations du patient.');
         this.chargement.set(false);
+      },
+    });
+  }
+
+  private chargerEtatsVaccination(): void {
+    this.referentielService.rechercherEtatsVaccination().subscribe({
+      next: (etats) => {
+        this.etatsVaccination.set(etats);
+      },
+      error: (error) => {
+        console.error(
+          'Erreur lors du chargement des états de vaccination.',
+          error
+        );
       },
     });
   }
@@ -450,7 +507,9 @@ export class DossierPatientComponent implements OnInit {
           this.consultationTotalElements.set(0);
           this.consultationTotalPages.set(0);
 
-          this.erreurConsultations.set('Impossible de charger les consultations du patient.');
+          this.erreurConsultations.set(
+            'Impossible de charger les consultations du patient.'
+          );
 
           this.chargementConsultations.set(false);
         },
@@ -537,7 +596,9 @@ export class DossierPatientComponent implements OnInit {
     }).format(valeur);
   }
 
-  getTypeConsultationLabel(type: ConsultationListeResponse['typeConsultation']): string {
+  getTypeConsultationLabel(
+    type: ConsultationListeResponse['typeConsultation']
+  ): string {
     switch (type) {
       case 'PREMIERE_CONSULTATION':
         return 'Première consultation';
@@ -556,7 +617,9 @@ export class DossierPatientComponent implements OnInit {
     }
   }
 
-  getStatutConsultationLabel(statut: ConsultationListeResponse['statutConsultation']): string {
+  getStatutConsultationLabel(
+    statut: ConsultationListeResponse['statutConsultation']
+  ): string {
     switch (statut) {
       case 'EN_COURS':
         return 'En cours';
@@ -569,7 +632,9 @@ export class DossierPatientComponent implements OnInit {
     }
   }
 
-  getStatutConsultationClass(statut: ConsultationListeResponse['statutConsultation']): string {
+  getStatutConsultationClass(
+    statut: ConsultationListeResponse['statutConsultation']
+  ): string {
     switch (statut) {
       case 'EN_COURS':
         return 'consultation-status consultation-status--progress';
@@ -593,7 +658,9 @@ export class DossierPatientComponent implements OnInit {
         this.chargementConsultationDetail.set(false);
       },
       error: () => {
-        this.erreurConsultationDetail.set('Impossible de charger le détail de la consultation.');
+        this.erreurConsultationDetail.set(
+          'Impossible de charger le détail de la consultation.'
+        );
         this.chargementConsultationDetail.set(false);
       },
     });
@@ -605,7 +672,9 @@ export class DossierPatientComponent implements OnInit {
   }
 
   formatDateHeureConsultation(date: string): string {
-    if (!date) return '—';
+    if (!date) {
+      return '—';
+    }
 
     const valeur = new Date(date);
 
@@ -626,8 +695,10 @@ export class DossierPatientComponent implements OnInit {
     if (this.estMedecinIndependant()) {
       return;
     }
+
     this.chargementMedecins.set(true);
     this.erreurMedecins.set(null);
+
     this.utilisateurService.afficherLesMedecins().subscribe({
       next: (medecins) => {
         this.medecins.set(medecins);
@@ -662,9 +733,7 @@ export class DossierPatientComponent implements OnInit {
     };
 
     this.rendezVousService
-      .rechercherParPatient(
-        this.patientUuid, request, page, this.rendezVousPageSize()
-      )
+      .rechercherParPatient(this.patientUuid, request, page, this.rendezVousPageSize())
       .subscribe({
         next: (response) => {
           const data = response.data;
@@ -683,9 +752,7 @@ export class DossierPatientComponent implements OnInit {
           this.rendezVousTotalElements.set(0);
           this.rendezVousTotalPages.set(0);
 
-          this.erreurRendezVous.set(
-            'Impossible de charger les rendez-vous du patient.'
-          );
+          this.erreurRendezVous.set('Impossible de charger les rendez-vous du patient.');
 
           this.chargementRendezVous.set(false);
         },
@@ -1044,28 +1111,28 @@ export class DossierPatientComponent implements OnInit {
   });
 
   private formaterVariation(valeur: number): string {
-  return valeur.toFixed(2);
-}
-
-variationPoidsFormatee(): string | null {
-  const variation = this.variationPoids();
-
-  if (variation === null) {
-    return null;
+    return valeur.toFixed(2);
   }
 
-  return this.formaterVariation(variation);
-}
+  variationPoidsFormatee(): string | null {
+    const variation = this.variationPoids();
 
-variationTailleFormatee(): string | null {
-  const variation = this.variationTaille();
+    if (variation === null) {
+      return null;
+    }
 
-  if (variation === null) {
-    return null;
+    return this.formaterVariation(variation);
   }
 
-  return this.formaterVariation(variation);
-}
+  variationTailleFormatee(): string | null {
+    const variation = this.variationTaille();
+
+    if (variation === null) {
+      return null;
+    }
+
+    return this.formaterVariation(variation);
+  }
 
   private formaterDateCroissance(date: string): string {
     const valeur = new Date(date);
@@ -1078,7 +1145,10 @@ variationTailleFormatee(): string | null {
       .replace('.', '');
   }
 
-  private calculerPoints(mesures: ReturnType<typeof this.growthData>, propriete: 'poids' | 'taille'): string {
+  private calculerPoints(
+    mesures: ReturnType<typeof this.growthData>,
+    propriete: 'poids' | 'taille'
+  ): string {
     const valeurs = mesures
       .map((mesure, index) => ({
         index,
@@ -1164,7 +1234,8 @@ variationTailleFormatee(): string | null {
   private formulaireCroissanceValide(): boolean {
     const poids = this.formulaireCroissance.controls.poidsKg.value;
     const taille = this.formulaireCroissance.controls.tailleCm.value;
-    const perimetre = this.formulaireCroissance.controls.perimetreCranienCm.value;
+    const perimetre =
+      this.formulaireCroissance.controls.perimetreCranienCm.value;
 
     return poids != null || taille != null || perimetre != null;
   }
@@ -1252,46 +1323,105 @@ variationTailleFormatee(): string | null {
     });
   }
 
+  private chargerVaccinations(): void {
+    const patientUuid = this.patient()?.uuid;
 
-  readonly vaccins: Vaccin[] = [
-    {
-      nom: 'BCG',
-      statut: 'FAIT',
-    },
-    {
-      nom: 'Penta 1',
-      statut: 'FAIT',
-    },
-    {
-      nom: 'Penta 2',
-      statut: 'FAIT',
-    },
-    {
-      nom: 'ROR',
-      statut: 'FAIT',
-    },
-    {
-      nom: 'ROR (2ème dose)',
-      statut: 'A_PREVOIR',
-    },
-  ];
+    if (!patientUuid) {
+      return;
+    }
 
-  readonly prescriptions: Prescription[] = [
-    {
-      date: '28/11/2026',
-      medicament: 'Amoxicilline 250 mg/5 ml',
-      posologie: '5 ml 3×/jour',
-      duree: '7 jours',
-      statut: 'EN_COURS',
-    },
-    {
-      date: '12/10/2026',
-      medicament: 'Paracétamol 250 mg',
-      posologie: '1 dose si fièvre',
-      duree: '3 jours',
-      statut: 'TERMINEE',
-    },
-  ];
+    this.chargementVaccinations.set(true);
+    this.erreurVaccinations.set(null);
+
+    this.vaccinationService
+      .rechercherParPatient(patientUuid)
+      .subscribe({
+        next: (vaccinations) => {
+          this.vaccins.set(
+            vaccinations.map((vaccination) =>
+              this.toVaccin(vaccination)
+            )
+          );
+          this.chargementVaccinations.set(false);
+        },
+        error: (error) => {
+          console.error(
+            'Erreur lors du chargement des vaccinations du patient.',
+            error
+          );
+
+          this.vaccins.set([]);
+          this.erreurVaccinations.set(
+            'Impossible de charger les vaccinations du patient.'
+          );
+          this.chargementVaccinations.set(false);
+        },
+      });
+  }
+
+  private toVaccin(vaccination: VaccinationPatientResponse): Vaccin {
+    return {
+      id: vaccination.uuid,
+      nom: vaccination.nomVaccin,
+      dose: vaccination.numeroDose,
+      datePrevue: vaccination.datePrevue,
+      etat: vaccination.etatCode,
+      etatUuid: vaccination.etatUuid,
+      nouvelEtat: vaccination.etatCode,
+      nouvelEtatUuid: vaccination.etatUuid,
+      dateAdministration: vaccination.dateAdministration,
+      numeroLot: vaccination.numeroLot,
+      siteInjection: vaccination.siteInjection,
+      motif: vaccination.remarque ?? '',
+      horsCalendrier: vaccination.vaccinReferentielUuid === null,
+    };
+  }
+
+  private rechercherEtatVaccination(code: EtatVaccination): EtatResponse | undefined {
+    return this.etatsVaccination().find((etat) => etat.code === code);
+  }
+
+  ouvrirHistoriqueVaccination(vaccin: Vaccin): void {
+    this.vaccinationHistoriqueSelectionnee.set(vaccin);
+    this.afficherHistoriqueVaccination.set(true);
+  }
+
+  fermerHistoriqueVaccination(): void {
+    this.afficherHistoriqueVaccination.set(false);
+    this.vaccinationHistoriqueSelectionnee.set(null);
+  }
+
+  private chargerPrescriptions(): void {
+    const patient = this.patient();
+
+    if (!patient?.uuid) {
+      return;
+    }
+
+    this.prescriptionsChargement.set(true);
+    this.prescriptionsErreur.set(false);
+
+    this.prescriptionService
+      .rechercherParPatient(patient.uuid)
+      .subscribe({
+        next: (response) => {
+          this.prescriptions.set(response.content);
+          this.prescriptionsChargement.set(false);
+        },
+        error: (error) => {
+          console.error(
+            'Erreur lors du chargement des prescriptions.',
+            error
+          );
+
+          this.prescriptions.set([]);
+          this.prescriptionsErreur.set(true);
+          this.prescriptionsChargement.set(false);
+        },
+      });
+  }
+
+
 
   readonly historiqueMedical: HistoriqueMedical[] = [
     {
@@ -1380,11 +1510,16 @@ variationTailleFormatee(): string | null {
       this.chargerRendezVous(0);
     }
 
-    if (
-      tabId === 'growth' &&
-      this.mesuresCroissance().length === 0
-    ) {
+    if (tabId === 'growth' && this.mesuresCroissance().length === 0) {
       this.chargerMesuresCroissance();
+    }
+
+    if (tabId === 'vaccinations' && this.vaccins().length === 0) {
+      this.chargerVaccinations();
+    }
+
+    if (tabId === 'prescriptions' && this.prescriptions().length === 0) {
+      this.chargerPrescriptions();
     }
   }
 
@@ -1420,17 +1555,291 @@ variationTailleFormatee(): string | null {
   }
 
   getVaccinStatusClass(vaccin: Vaccin): string {
-    return vaccin.statut === 'FAIT'
-      ? 'vaccine-status vaccine-status--done'
-      : 'vaccine-status vaccine-status--pending';
+    switch (vaccin.etat) {
+      case 'ADMINISTREE':
+        return 'vaccine-status vaccine-status--done';
+
+      case 'A_FAIRE':
+        return 'vaccine-status vaccine-status--pending';
+
+      case 'EN_RETARD':
+        return 'vaccine-status vaccine-status--late';
+
+      case 'REPORTEE':
+        return 'vaccine-status vaccine-status--postponed';
+
+      default:
+        return 'vaccine-status';
+    }
   }
 
-  getPrescriptionStatusClass(
-    statut: Prescription['statut']
-  ): string {
+  getVaccinEtatLabel(etat: EtatVaccination): string {
+    switch (etat) {
+      case 'A_FAIRE':
+        return 'À faire';
+
+      case 'EN_RETARD':
+        return 'En retard';
+
+      case 'ADMINISTREE':
+        return 'Administrée';
+
+      case 'REPORTEE':
+        return 'Reportée';
+
+      case 'NON_FAITE':
+        return 'Non faite';
+
+      case 'REFUSEE':
+        return 'Refuée';
+
+    }
+  }
+
+  getVaccinEtatClass(etat: Vaccin['etat']): string {
+    switch (etat) {
+      case 'A_FAIRE':
+        return 'vaccination-status vaccination-status--todo';
+
+      case 'EN_RETARD':
+        return 'vaccination-status vaccination-status--late';
+
+      case 'ADMINISTREE':
+        return 'vaccination-status vaccination-status--administered';
+
+      case 'REPORTEE':
+        return 'vaccination-status vaccination-status--postponed';
+
+      default:
+        return 'vaccination-status';
+    }
+  }
+
+  getVaccinEtatIcon(etat: Vaccin['etat']): string {
+    switch (etat) {
+      case 'ADMINISTREE':
+        return '✓';
+
+      case 'A_FAIRE':
+        return '◷';
+
+      case 'EN_RETARD':
+        return '!';
+
+      case 'REPORTEE':
+        return '↗';
+
+      default:
+        return '';
+    }
+  }
+
+  changerEtatVaccin(vaccinId: string, nouvelEtat: Vaccin['etat'] | null): void {
+    const etat = nouvelEtat
+      ? this.rechercherEtatVaccination(nouvelEtat)
+      : undefined;
+
+    this.vaccins.update((vaccins) =>
+      vaccins.map((vaccin) => {
+        if (vaccin.id !== vaccinId) {
+          return vaccin;
+        }
+
+        return {
+          ...vaccin,
+          nouvelEtat,
+          nouvelEtatUuid: etat?.uuid ?? null,
+          dateAdministration:
+            nouvelEtat === 'ADMINISTREE'
+              ? vaccin.dateAdministration ??
+              this.formaterDateSimple(new Date())
+              : nouvelEtat === 'A_FAIRE' ||
+                nouvelEtat === 'EN_RETARD' ||
+                nouvelEtat === 'NON_FAITE' ||
+                nouvelEtat === 'REFUSEE'
+                ? null
+                : vaccin.dateAdministration,
+        };
+      })
+    );
+  }
+
+  estEtatFinal(vaccin: Vaccin): boolean {
+    return (vaccin.etat === 'ADMINISTREE' || vaccin.etat === 'NON_FAITE' || vaccin.etat === 'REFUSEE'
+    );
+  }
+
+  modifierDateAdministration(vaccinId: string, dateAdministration: string): void {
+    this.vaccins.update((vaccins) =>
+      vaccins.map((vaccin) =>
+        vaccin.id === vaccinId
+          ? {
+            ...vaccin,
+            dateAdministration,
+          }
+          : vaccin
+      )
+    );
+  }
+
+  modifierMotif(vaccinId: string, motif: string): void {
+    this.vaccins.update((vaccins) =>
+      vaccins.map((vaccin) =>
+        vaccin.id === vaccinId
+          ? {
+            ...vaccin,
+            motif,
+          }
+          : vaccin
+      )
+    );
+  }
+
+  etatNecessiteMotif(etat: Vaccin['etat'] | null): boolean {
+    return (etat === 'REPORTEE' || etat === 'NON_FAITE' || etat === 'REFUSEE');
+  }
+
+  etatNecessiteDateAdministration(etat: Vaccin['etat'] | null): boolean {
+    return etat === 'ADMINISTREE';
+  }
+
+  enregistrerVaccinations(): void {
+    const vaccins = this.vaccins();
+    const invalide = vaccins.some((vaccin) => {
+      if (!vaccin.nouvelEtatUuid) {
+        return true;
+      }
+      if (this.etatNecessiteMotif(vaccin.nouvelEtat)) {
+        return !vaccin.motif.trim();
+      }
+      if (this.etatNecessiteDateAdministration(vaccin.nouvelEtat)) {
+        return !vaccin.dateAdministration;
+      }
+      return false;
+    });
+
+    if (invalide) {
+      return;
+    }
+
+    const modifications = vaccins
+      .filter((vaccin) => vaccin.nouvelEtatUuid)
+      .filter(
+        (vaccin) =>
+          vaccin.nouvelEtatUuid !== vaccin.etatUuid ||
+          vaccin.dateAdministration !== null ||
+          vaccin.motif.trim() !== ''
+      );
+
+    if (modifications.length === 0) {
+      return;
+    }
+
+    forkJoin(
+      modifications.map((vaccin) =>
+        this.vaccinationService.modifier(vaccin.id, {
+          datePrevue: vaccin.datePrevue,
+          dateAdministration: vaccin.dateAdministration,
+          etatUuid: vaccin.nouvelEtatUuid!,
+          numeroLot: vaccin.numeroLot,
+          siteInjection: vaccin.siteInjection,
+          remarque: vaccin.motif.trim() || null,
+        })
+      )
+    ).subscribe({
+      next: (responses) => {
+        this.vaccins.set(responses.map((vaccination) => this.toVaccin(vaccination)));
+        this.chargerVaccinations();
+      },
+      error: (error) => {
+        console.error(
+          'Erreur lors de l’enregistrement des vaccinations.',
+          error
+        );
+      },
+    });
+  }
+
+  readonly prochaineVaccination = computed(() => {
+    const aujourdHui = new Date();
+    aujourdHui.setHours(0, 0, 0, 0);
+
+    return this.vaccins()
+      .filter((vaccin) => {
+        if (
+          vaccin.etat === 'ADMINISTREE' ||
+          vaccin.etat === 'NON_FAITE' ||
+          vaccin.etat === 'REFUSEE'
+        ) {
+          return false;
+        }
+
+        const datePrevue = new Date(`${vaccin.datePrevue}T00:00:00`);
+
+        return datePrevue >= aujourdHui;
+      })
+      .sort(
+        (a, b) =>
+          new Date(`${a.datePrevue}T00:00:00`).getTime() -
+          new Date(`${b.datePrevue}T00:00:00`).getTime()
+      )[0] ?? null;
+  });
+
+  ajouterVaccinHorsCalendrier(): void {
+    const id = crypto.randomUUID();
+    this.vaccins.update((vaccins) => [
+      ...vaccins,
+      {
+        id,
+        nom: 'Nouveau vaccin',
+        dose: 1,
+        datePrevue: this.formaterDateSimple(new Date()),
+
+        etat: 'A_FAIRE',
+        etatUuid: '',
+        nouvelEtat: 'A_FAIRE',
+        nouvelEtatUuid: null,
+
+        dateAdministration: null,
+        numeroLot: null,
+        siteInjection: null,
+        motif: '',
+
+        horsCalendrier: true,
+      },
+    ]);
+  }
+
+  private formaterDateSimple(date: Date): string {
+    const jour = String(date.getDate()).padStart(2, '0');
+    const mois = String(date.getMonth() + 1).padStart(2, '0');
+    const annee = date.getFullYear();
+
+    return `${jour}/${mois}/${annee}`;
+  }
+
+  formaterDateVaccination(date: string): string {
+    return this.formaterDateSimple(new Date(`${date}T00:00:00`));
+  }
+
+  getPrescriptionStatusClass(statut: Prescription['statut']): string {
     return statut === 'EN_COURS'
       ? 'prescription-status prescription-status--active'
       : 'prescription-status prescription-status--finished';
+  }
+
+  formaterDatePrescription(date: string): string {
+    const valeur = new Date(date);
+
+    if (Number.isNaN(valeur.getTime())) {
+      return date;
+    }
+
+    const jour = String(valeur.getDate()).padStart(2, '0');
+    const mois = String(valeur.getMonth() + 1).padStart(2, '0');
+    const annee = valeur.getFullYear();
+
+    return `${jour}/${mois}/${annee}`;
   }
 
   retourList(): void {

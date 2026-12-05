@@ -771,22 +771,27 @@
               </div>
 
               <div class="vaccination-list">
-                @for (vaccin of vaccins; track vaccin.nom) {
+                @for (vaccin of vaccins(); track vaccin.id) {
                   <div class="vaccination-item">
                     <span [class]="getVaccinStatusClass(vaccin)">
-                      @if (vaccin.statut === 'FAIT') {
+                      @if (vaccin.etat === 'ADMINISTREE') {
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                           <path d="m5 12 4 4L19 6" />
                         </svg>
-                      } @else {
+                      } @else if (vaccin.etat === 'EN_RETARD') {
                         <span>!</span>
+                      } @else if (vaccin.etat === 'A_FAIRE') {
+                        <span>◷</span>
+                      } @else if (vaccin.etat === 'REPORTEE') {
+                        <span>↗</span>
+                      } @else if (vaccin.etat === 'NON_FAITE') {
+                        <span>×</span>
+                      } @else if (vaccin.etat === 'REFUSEE') {
+                        <span>⊘</span>
                       }
                     </span>
 
-                    <span
-                      class="vaccination-name"
-                      [class.is-pending]="vaccin.statut === 'A_PREVOIR'"
-                    >
+                    <span class="vaccination-name">
                       {{ vaccin.nom }}
                     </span>
                   </div>
@@ -2023,6 +2028,7 @@
                       ({{ variationPoids()! >= 0 ? '+' : '' }}{{ variationPoidsFormatee() }} kg)
                     </span>
                   }
+                  9
                 </div>
               }
             </div>
@@ -2033,9 +2039,10 @@
   }
 
   @if (activeTab() === 'vaccinations') {
-    <div class="record-tab-content">
-      <article class="card tab-card">
-        <div class="section-header">
+    <div class="record-tab-content vaccination-tab">
+      <article class="card tab-card vaccination-card">
+        <!-- En-tête -->
+        <div class="section-header vaccination-header">
           <div class="section-title">
             <span class="section-title__icon section-title__icon--teal">
               <svg
@@ -2054,36 +2061,264 @@
             </span>
 
             <div>
-              <h2>Vaccinations</h2>
-              <span class="tab-card__subtitle"> Statut vaccinal de {{ nomComplet }} </span>
+              <h2>Suivi vaccinal</h2>
+
+              <span class="tab-card__subtitle"> Suivi des vaccinations de {{ nomComplet }} </span>
             </div>
           </div>
 
-          <span class="vaccination-progress-badge"> {{ vaccinationProgress() }}% à jour </span>
+          <button
+            type="button"
+            class="vaccination-add-button"
+            (click)="ajouterVaccinHorsCalendrier()"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v8" />
+              <path d="M8 12h8" />
+            </svg>
+
+            Ajouter un vaccin hors calendrier
+          </button>
         </div>
 
-        <div class="vaccination-detail-list">
-          @for (vaccin of vaccins; track vaccin.nom) {
-            <div class="vaccination-detail-row">
-              <span [class]="getVaccinStatusClass(vaccin)">
-                @if (vaccin.statut === 'FAIT') {
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <path d="m5 12 4 4L19 6" />
-                  </svg>
-                } @else {
-                  <span>!</span>
+        <!-- Tableau -->
+        <div class="vaccination-table-wrapper">
+          <table class="vaccination-table">
+            <thead>
+              <tr>
+                <th>Vaccin</th>
+                <th>Dose</th>
+                <th>Date prévue</th>
+                <th>État actuel</th>
+                <th>Nouvel état</th>
+                <th>Motif (si besoin)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (vaccin of vaccins(); track vaccin.id) {
+                <tr>
+                  <!-- Vaccin -->
+                  <td class="vaccination-name-cell">
+                    <div class="vaccination-name">
+                      <strong>
+                        {{ vaccin.nom }}
+                      </strong>
+
+                      @if (vaccin.horsCalendrier) {
+                        <span class="vaccination-custom-badge"> Hors calendrier </span>
+                      }
+                    </div>
+                  </td>
+
+                  <!-- Dose -->
+                  <td>
+                    {{ vaccin.dose }}
+                  </td>
+
+                  <!-- Date prévue -->
+                  <td>
+                    <span class="vaccination-date">
+                      {{ vaccin.datePrevue }}
+                    </span>
+                  </td>
+
+                  <!-- État actuel -->
+                  <td>
+                    <span [class]="getVaccinEtatClass(vaccin.etat)">
+                      <span class="vaccination-status__icon">
+                        {{ getVaccinEtatIcon(vaccin.etat) }}
+                      </span>
+
+                      {{ getVaccinEtatLabel(vaccin.etat) }}
+                    </span>
+                  </td>
+
+                  <!-- Nouvel état -->
+                  <!-- Nouvel état -->
+                  <td>
+                    @if (estEtatFinal(vaccin)) {
+                      <span [class]="getVaccinEtatClass(vaccin.etat)">
+                        <span class="vaccination-status__icon">
+                          {{ getVaccinEtatIcon(vaccin.etat) }}
+                        </span>
+
+                        {{ getVaccinEtatLabel(vaccin.etat) }}
+                      </span>
+
+                      @if (vaccin.etat === 'ADMINISTREE' && vaccin.dateAdministration) {
+                        <div class="vaccination-administration-date">
+                          {{ vaccin.dateAdministration }}
+                        </div>
+                      }
+                    } @else {
+                      <div class="vaccination-state-control">
+                        <select
+                          [value]="vaccin.nouvelEtat ?? vaccin.etat"
+                          [class]="
+                            'vaccination-state-select ' +
+                            getVaccinEtatClass(vaccin.nouvelEtat ?? vaccin.etat)
+                          "
+                          (change)="changerEtatVaccin(vaccin.id, $any($event.target).value)"
+                        >
+                          @for (etat of etatsVaccination(); track etat.uuid) {
+                            <option [value]="etat.code">
+                              {{ etat.libelle }}
+                            </option>
+                          }
+                        </select>
+                      </div>
+
+                      @if (vaccin.nouvelEtat === 'ADMINISTREE') {
+                        <div class="vaccination-administration-date">
+                          <input
+                            type="date"
+                            [value]="vaccin.dateAdministration ?? ''"
+                            (input)="
+                              modifierDateAdministration(vaccin.id, $any($event.target).value)
+                            "
+                          />
+                        </div>
+                      }
+                    }
+                  </td>
+
+                  <!-- Motif -->
+                  <td>
+                    @if (vaccin.etat === 'NON_FAITE' || vaccin.etat === 'REFUSEE') {
+                      @if (vaccin.motif) {
+                        <span class="vaccination-motif-value">
+                          {{ vaccin.motif }}
+                        </span>
+                      } @else {
+                        <span class="vaccination-motif-empty">—</span>
+                      }
+                    } @else if (etatNecessiteMotif(vaccin.nouvelEtat)) {
+                      <input
+                        type="text"
+                        class="vaccination-motif-input"
+                        placeholder="Préciser le motif..."
+                        [value]="vaccin.motif"
+                        maxlength="500"
+                        (input)="modifierMotif(vaccin.id, $any($event.target).value)"
+                      />
+                    } @else {
+                      <span class="vaccination-motif-empty">—</span>
+                    }
+                  </td>
+
+                  <!-- Actions -->
+                  <td>
+                    <button
+                      type="button"
+                      class="vaccination-history-button"
+                      title="Voir l'historique"
+                      (click)="ouvrirHistoriqueVaccination(vaccin)"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M3 12a9 9 0 1 0 3-6.7" />
+                        <path d="M3 4v6h6" />
+                        <path d="M12 7v5l3 2" />
+                      </svg>
+
+                      Historique
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Prochaine vaccination -->
+        <div class="vaccination-next">
+          <span class="vaccination-next__icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v4" />
+              <path d="M12 16h.01" />
+            </svg>
+          </span>
+
+          <div>
+            @if (prochaineVaccination(); as vaccination) {
+              <strong>
+                Prochaine vaccination prévue :
+                {{ formaterDateVaccination(vaccination.datePrevue) }}
+              </strong>
+
+              <span>
+                {{ vaccination.nom }}
+
+                @if (vaccination.dose !== null) {
+                  – Dose {{ vaccination.dose }}
                 }
               </span>
+            } @else {
+              <strong>Aucune prochaine vaccination prévue</strong>
 
-              <div>
-                <strong>{{ vaccin.nom }}</strong>
+              <span>Toutes les vaccinations prévues sont terminées.</span>
+            }
+          </div>
+        </div>
 
-                <span [class.is-pending]="vaccin.statut === 'A_PREVOIR'">
-                  {{ vaccin.statut === 'FAIT' ? 'Vaccination effectuée' : 'Vaccination à prévoir' }}
-                </span>
-              </div>
-            </div>
-          }
+        <!-- Actions -->
+        <div class="vaccination-footer">
+          <button type="button" class="vaccination-cancel-button">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+
+            Annuler
+          </button>
+
+          <button type="button" class="vaccination-save-button" (click)="enregistrerVaccinations()">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z" />
+              <path d="M17 21v-8H7v8" />
+              <path d="M7 3v5h8" />
+            </svg>
+
+            Enregistrer
+          </button>
         </div>
       </article>
     </div>
@@ -2099,14 +2334,11 @@
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                stroke-width="1.8"
+                aria-hidden="true"
               >
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-                <line x1="16" y1="13" x2="8" y2="13" />
-                <line x1="16" y1="17" x2="8" y2="17" />
+                <path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
+                <path d="M9 7h6M9 11h6M9 15h4" />
               </svg>
             </span>
 
@@ -2117,29 +2349,61 @@
           </div>
         </div>
 
-        <div class="prescription-list">
-          @for (prescription of prescriptions; track prescription.date + prescription.medicament) {
-            <div class="prescription-row">
-              <div class="prescription-date">
-                {{ prescription.date }}
-              </div>
+        @if (prescriptionsChargement()) {
+          <div class="empty-state">
+            <span>Chargement des prescriptions...</span>
+          </div>
+        } @else if (prescriptionsErreur()) {
+          <div class="empty-state">
+            <strong>Impossible de charger les prescriptions.</strong>
+            <span>Veuillez réessayer.</span>
+          </div>
+        } @else if (prescriptions().length === 0) {
+          <div class="empty-state">
+            <strong>Aucune prescription</strong>
+            <span> Aucun traitement n'a encore été prescrit à ce patient. </span>
+          </div>
+        } @else {
+          <div class="prescription-list">
+            @for (prescription of prescriptions(); track prescription.uuid) {
+              @for (ligne of prescription.lignes; track ligne.uuid) {
+                <div class="prescription-row">
+                  <div class="prescription-date">
+                    {{ formaterDatePrescription(prescription.datePrescription) }}
+                  </div>
 
-              <div class="prescription-main">
-                <strong>{{ prescription.medicament }}</strong>
+                  <div class="prescription-main">
+                    <strong>
+                      {{ ligne.medicamentNom }}
+                    </strong>
 
-                <span>
-                  {{ prescription.posologie }}
-                  ·
-                  {{ prescription.duree }}
-                </span>
-              </div>
+                    @if (ligne.medicamentFormeGalenique) {
+                      <span>
+                        {{ ligne.medicamentFormeGalenique }}
+                      </span>
+                    }
 
-              <span [class]="getPrescriptionStatusClass(prescription.statut)">
-                {{ prescription.statut === 'EN_COURS' ? 'En cours' : 'Terminée' }}
-              </span>
-            </div>
-          }
-        </div>
+                    <span>
+                      {{ ligne.posologie }}
+
+                      @if (ligne.frequence) {
+                        · {{ ligne.frequence }}
+                      }
+
+                      @if (ligne.duree) {
+                        · {{ ligne.duree }}
+                      }
+                    </span>
+                  </div>
+
+                  <span class="prescription-status prescription-status--active">
+                    {{ ligne.recordStatus === 'ACTIVE' ? 'Active' : 'Terminée' }}
+                  </span>
+                </div>
+              }
+            }
+          </div>
+        }
       </article>
     </div>
   }
@@ -2191,3 +2455,11 @@
     </div>
   }
 </section>
+
+@if (vaccinationHistoriqueSelectionnee(); as vaccination) {
+  <app-vaccination-historique-modal-component
+    [vaccinationUuid]="vaccination.id"
+    [vaccinationNom]="vaccination.nom"
+    (fermer)="fermerHistoriqueVaccination()"
+  />
+}

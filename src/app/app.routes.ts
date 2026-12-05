@@ -53,6 +53,14 @@ export const routes: Routes = [
   },
 
   {
+    path: 'vaccination',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./features/vaccination/vaccination.routes')
+        .then(m => m.VACCINATION_ROUTES)
+  },
+
+  {
     path: 'medecin',
     canActivate: [authGuard],
     loadChildren: () =>
